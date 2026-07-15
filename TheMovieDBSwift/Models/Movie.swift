@@ -2,20 +2,19 @@
 //  Movie.swift
 //  TheMovieDBSwift
 //
-//  Created by Larry Bulen on 3/12/17.
-//  Copyright © 2017 Larry Bulen. All rights reserved.
+//  Created by Larry Bulen on 7/15/26.
+//  Copyright © 2017-2026 Larry Bulen. All rights reserved.
 //
 
-import UIKit
+import Foundation
 
-class Movie {
-    
+struct Movie: Decodable, Identifiable, Hashable, Sendable {
+    let id: Int
     let title: String
-    let movieID: String
-    let posterURL: URL
-    let releaseDate: Date
+    let posterPath: String?
+    let backdropPath: String?
+    let releaseDate: Date?
     let adult: Bool
-    let backdropURL: URL
     let originalLanguage: String
     let originalTitle: String
     let overview: String
@@ -23,39 +22,93 @@ class Movie {
     let video: Bool
     let voteAverage: Double
     let voteCount: Int
-    let favorite: Bool
 
-    init(title: String, movieID: String, posterURL: URL, releaseDate: Date, adult: Bool, backdropURL: URL, originalLanguage: String, originalTitle: String, overview: String, popularity: Double, video: Bool, voteAverage : Double, voteCount : Int, favorite: Bool) {
-        self.title = title
-        self.movieID = movieID
-        self.posterURL = posterURL
-        self.releaseDate = releaseDate
-        self.adult = adult
-        self.backdropURL = backdropURL
-        self.originalLanguage = originalLanguage
-        self.originalTitle = originalTitle
-        self.overview = overview
-        self.popularity = popularity
-        self.video = video
-        self.voteAverage = voteAverage
-        self.voteCount = voteCount
-        self.favorite = favorite
-    }
-
-    init() {
-        self.title = "Everest"
-        self.movieID = "9999"
-        self.posterURL = URL.init(string: "https://www.google.com")!
-        self.releaseDate = Date.init()
-        self.adult = false
-        self.backdropURL = self.posterURL
-        self.originalLanguage = "English"
-        self.originalTitle = self.title
-        self.overview = "No overview"
-        self.popularity = 0.0
-        self.video = false
-        self.voteAverage = 0
-        self.voteCount = 0
-        self.favorite = false
+    enum CodingKeys: String, CodingKey {
+        case id
+        case title
+        case posterPath = "poster_path"
+        case backdropPath = "backdrop_path"
+        case releaseDate = "release_date"
+        case adult
+        case originalLanguage = "original_language"
+        case originalTitle = "original_title"
+        case overview
+        case popularity
+        case video
+        case voteAverage = "vote_average"
+        case voteCount = "vote_count"
     }
 }
+
+extension Movie {
+    // TMDB sends "" (not null) for unknown release dates, which would sink a
+    // decoder-level date strategy — so the date is decoded leniently by hand.
+    init(from decoder: any Decoder) throws {
+        let container = try decoder.container(keyedBy: CodingKeys.self)
+        id = try container.decode(Int.self, forKey: .id)
+        title = try container.decode(String.self, forKey: .title)
+        posterPath = try container.decodeIfPresent(String.self, forKey: .posterPath)
+        backdropPath = try container.decodeIfPresent(String.self, forKey: .backdropPath)
+        let dateString = try container.decodeIfPresent(String.self, forKey: .releaseDate)
+        releaseDate = dateString.flatMap { try? Date($0, strategy: Movie.releaseDateStrategy) }
+        adult = try container.decode(Bool.self, forKey: .adult)
+        originalLanguage = try container.decode(String.self, forKey: .originalLanguage)
+        originalTitle = try container.decode(String.self, forKey: .originalTitle)
+        overview = try container.decode(String.self, forKey: .overview)
+        popularity = try container.decode(Double.self, forKey: .popularity)
+        video = try container.decode(Bool.self, forKey: .video)
+        voteAverage = try container.decode(Double.self, forKey: .voteAverage)
+        voteCount = try container.decode(Int.self, forKey: .voteCount)
+    }
+
+    static let releaseDateStrategy = Date.ParseStrategy(
+        format: "\(year: .defaultDigits)-\(month: .twoDigits)-\(day: .twoDigits)",
+        timeZone: .gmt
+    )
+}
+
+extension Movie {
+    private static let imageBase = "https://image.tmdb.org/t/p/"
+
+    var posterURL: URL? {
+        posterPath.flatMap { URL(string: Movie.imageBase + "w500" + $0) }
+    }
+
+    var backdropURL: URL? {
+        backdropPath.flatMap { URL(string: Movie.imageBase + "w780" + $0) }
+    }
+}
+
+struct MovieResponse: Decodable, Hashable, Sendable {
+    let page: Int
+    let results: [Movie]
+    let totalPages: Int
+    let totalResults: Int
+
+    enum CodingKeys: String, CodingKey {
+        case page
+        case results
+        case totalPages = "total_pages"
+        case totalResults = "total_results"
+    }
+}
+
+#if DEBUG
+extension Movie {
+    static let sample = Movie(
+        id: 9999,
+        title: "Sample Movie",
+        posterPath: "/samplePoster.jpg",
+        backdropPath: "/sampleBackdrop.jpg",
+        releaseDate: try? Date("2024-06-15", strategy: releaseDateStrategy),
+        adult: false,
+        originalLanguage: "en",
+        originalTitle: "Sample Movie",
+        overview: "A placeholder movie used by previews and tests.",
+        popularity: 42.0,
+        video: false,
+        voteAverage: 7.5,
+        voteCount: 1234
+    )
+}
+#endif

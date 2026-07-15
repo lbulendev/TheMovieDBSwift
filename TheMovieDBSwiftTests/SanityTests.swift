@@ -1,0 +1,82 @@
+//
+//  SanityTests.swift
+//  TheMovieDBSwiftTests
+//
+//  Created by Larry Bulen on 7/15/26.
+//  Copyright © 2017-2026 Larry Bulen. All rights reserved.
+//
+
+import Foundation
+import Testing
+@testable import TheMovieDBSwift
+
+// Contract checks on helpers, defaults, and the test data itself. A failure
+// here usually means the scaffolding drifted, not that the product broke.
+@Suite("Sanity", .tags(.sanity))
+struct SanityTests {
+
+    @Suite("Networking helpers", .tags(.networking))
+    struct NetworkingHelpers {
+        @Test("bearerHeader formats an Authorization header")
+        func bearerHeaderShape() {
+            #expect(Endpoint.bearerHeader(token: "xyz") == ["Authorization": "Bearer xyz"])
+        }
+
+        @Test("acceptJSONHeader formats an accept header")
+        func acceptJSONHeaderShape() {
+            #expect(Endpoint.acceptJSONHeader() == ["accept": "application/json"])
+        }
+
+        @Test("Endpoint omits the query string when there are no query items")
+        func omitsEmptyQueryString() throws {
+            let request = try Endpoint(path: "configuration")
+                .urlRequest(baseURL: URL(string: "https://api.example.com/3")!)
+
+            #expect(request.url?.absoluteString == "https://api.example.com/3/configuration")
+        }
+
+        @Test("Endpoint defaults to GET")
+        func defaultsToGET() throws {
+            let request = try Endpoint(path: "configuration")
+                .urlRequest(baseURL: URL(string: "https://api.example.com/3")!)
+
+            #expect(request.httpMethod == "GET")
+        }
+    }
+
+    @Suite("Test data integrity", .tags(.decoding))
+    struct TestDataIntegrity {
+        @Test("MockData's captured response is valid JSON")
+        func mockDataIsValidJSON() throws {
+            let object = try JSONSerialization.jsonObject(with: MockData.discoverResponseData)
+            let dictionary = try #require(object as? [String: Any])
+            let results = try #require(dictionary["results"] as? [[String: Any]])
+            #expect(results.count == 20)
+        }
+
+        @Test("Every MovieExpectation names a movie present in MockData", arguments: MovieExpectation.all)
+        func expectationsMatchMockData(expected: MovieExpectation) throws {
+            let response = try JSONDecoder().decode(MovieResponse.self, from: MockData.discoverResponseData)
+            #expect(response.results.contains { $0.id == expected.id })
+        }
+
+        @Test("The sample movie composes image URLs")
+        func sampleComposesImageURLs() {
+            #expect(Movie.sample.posterURL?.absoluteString == "https://image.tmdb.org/t/p/w500/samplePoster.jpg")
+            #expect(Movie.sample.backdropURL?.absoluteString == "https://image.tmdb.org/t/p/w780/sampleBackdrop.jpg")
+        }
+    }
+
+    @Suite("View model defaults", .tags(.viewModel))
+    @MainActor
+    struct ViewModelDefaults {
+        @Test("A fresh view model starts idle and empty")
+        func startsIdleAndEmpty() {
+            let viewModel = makeViewModel()
+
+            #expect(viewModel.state == .idle)
+            #expect(viewModel.movies.isEmpty)
+            #expect(viewModel.favoriteMovies.isEmpty)
+        }
+    }
+}
