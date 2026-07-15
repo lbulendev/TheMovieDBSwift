@@ -2,8 +2,8 @@
 //  TheMovieDBSwiftUITests.swift
 //  TheMovieDBSwiftUITests
 //
-//  Created by Larry Bulen on 3/11/17.
-//  Copyright © 2017 Larry Bulen. All rights reserved.
+//  Created by Larry Bulen on 7/15/26.
+//  Copyright © 2017-2026 Larry Bulen. All rights reserved.
 //
 
 import XCTest
