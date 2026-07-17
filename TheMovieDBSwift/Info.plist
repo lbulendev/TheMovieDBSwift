@@ -20,6 +20,27 @@
 	<string>1</string>
 	<key>TMDBToken</key>
 	<string>$(TMDBToken)</string>
+	<key>INAlternativeAppNames</key>
+	<array>
+		<dict>
+			<key>INAlternativeAppName</key>
+			<string>Movie DB</string>
+			<key>INAlternativeAppNamePronunciationHint</key>
+			<string>movie dee bee</string>
+		</dict>
+		<dict>
+			<key>INAlternativeAppName</key>
+			<string>The Movie DB</string>
+			<key>INAlternativeAppNamePronunciationHint</key>
+			<string>the movie dee bee</string>
+		</dict>
+		<dict>
+			<key>INAlternativeAppName</key>
+			<string>Movie DB Swift</string>
+			<key>INAlternativeAppNamePronunciationHint</key>
+			<string>movie dee bee swift</string>
+		</dict>
+	</array>
 	<key>LSRequiresIPhoneOS</key>
 	<true/>
 	<key>UILaunchStoryboardName</key>

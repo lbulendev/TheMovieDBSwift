@@ -21,6 +21,11 @@
 		A4C0DE010000000000000112 /* TVShowDetails.swift in Sources */ = {isa = PBXBuildFile; fileRef = A4C0DE010000000000000012 /* TVShowDetails.swift */; };
 		A4C0DE010000000000000113 /* MediaRowView.swift in Sources */ = {isa = PBXBuildFile; fileRef = A4C0DE010000000000000013 /* MediaRowView.swift */; };
 		A4C0DE010000000000000114 /* TVShowDetailView.swift in Sources */ = {isa = PBXBuildFile; fileRef = A4C0DE010000000000000014 /* TVShowDetailView.swift */; };
+		A4C0DE010000000000000115 /* QueryParser.swift in Sources */ = {isa = PBXBuildFile; fileRef = A4C0DE010000000000000015 /* QueryParser.swift */; };
+		A4C0DE010000000000000116 /* MediaSearchService.swift in Sources */ = {isa = PBXBuildFile; fileRef = A4C0DE010000000000000016 /* MediaSearchService.swift */; };
+		A4C0DE010000000000000117 /* MediaEntity.swift in Sources */ = {isa = PBXBuildFile; fileRef = A4C0DE010000000000000017 /* MediaEntity.swift */; };
+		A4C0DE010000000000000118 /* SearchMediaIntent.swift in Sources */ = {isa = PBXBuildFile; fileRef = A4C0DE010000000000000018 /* SearchMediaIntent.swift */; };
+		A4C0DE010000000000000119 /* OpenSearchIntent.swift in Sources */ = {isa = PBXBuildFile; fileRef = A4C0DE010000000000000019 /* OpenSearchIntent.swift */; };
 		A4C0DE01000000000000010C /* PreviewSupport.swift in Sources */ = {isa = PBXBuildFile; fileRef = A4C0DE01000000000000000C /* PreviewSupport.swift */; };
 		A4C0DE01000000000000010D /* SplashView.swift in Sources */ = {isa = PBXBuildFile; fileRef = A4C0DE01000000000000000D /* SplashView.swift */; };
 		A4C0DE010000000000000105 /* MovieListViewModel.swift in Sources */ = {isa = PBXBuildFile; fileRef = A4C0DE010000000000000005 /* MovieListViewModel.swift */; };
@@ -81,6 +86,11 @@
 		A4C0DE010000000000000012 /* TVShowDetails.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; name = TVShowDetails.swift; path = Models/TVShowDetails.swift; sourceTree = "<group>"; };
 		A4C0DE010000000000000013 /* MediaRowView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; name = MediaRowView.swift; path = Views/MediaRowView.swift; sourceTree = "<group>"; };
 		A4C0DE010000000000000014 /* TVShowDetailView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; name = TVShowDetailView.swift; path = Views/TVShowDetailView.swift; sourceTree = "<group>"; };
+		A4C0DE010000000000000015 /* QueryParser.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; name = QueryParser.swift; path = Search/QueryParser.swift; sourceTree = "<group>"; };
+		A4C0DE010000000000000016 /* MediaSearchService.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; name = MediaSearchService.swift; path = Search/MediaSearchService.swift; sourceTree = "<group>"; };
+		A4C0DE010000000000000017 /* MediaEntity.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; name = MediaEntity.swift; path = Intents/MediaEntity.swift; sourceTree = "<group>"; };
+		A4C0DE010000000000000018 /* SearchMediaIntent.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; name = SearchMediaIntent.swift; path = Intents/SearchMediaIntent.swift; sourceTree = "<group>"; };
+		A4C0DE010000000000000019 /* OpenSearchIntent.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; name = OpenSearchIntent.swift; path = Intents/OpenSearchIntent.swift; sourceTree = "<group>"; };
 		A4E666A11E74B948002FA978 /* TheMovieDBSwift.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = TheMovieDBSwift.app; sourceTree = BUILT_PRODUCTS_DIR; };
 		A4E666AE1E74B948002FA978 /* Assets.xcassets */ = {isa = PBXFileReference; lastKnownFileType = folder.assetcatalog; path = Assets.xcassets; sourceTree = "<group>"; };
 		A4E666B31E74B948002FA978 /* Info.plist */ = {isa = PBXFileReference; lastKnownFileType = text.plist.xml; path = Info.plist; sourceTree = "<group>"; };
@@ -144,6 +154,25 @@
 			name = Networking;
 			sourceTree = "<group>";
 		};
+		A4C0DE010000000000000204 /* Search */ = {
+			isa = PBXGroup;
+			children = (
+				A4C0DE010000000000000015 /* QueryParser.swift */,
+				A4C0DE010000000000000016 /* MediaSearchService.swift */,
+			);
+			name = Search;
+			sourceTree = "<group>";
+		};
+		A4C0DE010000000000000205 /* Intents */ = {
+			isa = PBXGroup;
+			children = (
+				A4C0DE010000000000000017 /* MediaEntity.swift */,
+				A4C0DE010000000000000018 /* SearchMediaIntent.swift */,
+				A4C0DE010000000000000019 /* OpenSearchIntent.swift */,
+			);
+			name = Intents;
+			sourceTree = "<group>";
+		};
 		A4C0DE010000000000000203 /* ViewModels */ = {
 			isa = PBXGroup;
 			children = (
@@ -177,7 +206,9 @@
 			isa = PBXGroup;
 			children = (
 				A4C0DE010000000000000201 /* App */,
+				A4C0DE010000000000000205 /* Intents */,
 				A4C0DE010000000000000202 /* Networking */,
+				A4C0DE010000000000000204 /* Search */,
 				A4E666D51E74B99B002FA978 /* Models */,
 				A4C0DE010000000000000203 /* ViewModels */,
 				A4E666D71E74B9AF002FA978 /* Views */,
@@ -391,6 +422,11 @@
 				A4C0DE010000000000000112 /* TVShowDetails.swift in Sources */,
 				A4C0DE010000000000000113 /* MediaRowView.swift in Sources */,
 				A4C0DE010000000000000114 /* TVShowDetailView.swift in Sources */,
+				A4C0DE010000000000000115 /* QueryParser.swift in Sources */,
+				A4C0DE010000000000000116 /* MediaSearchService.swift in Sources */,
+				A4C0DE010000000000000117 /* MediaEntity.swift in Sources */,
+				A4C0DE010000000000000118 /* SearchMediaIntent.swift in Sources */,
+				A4C0DE010000000000000119 /* OpenSearchIntent.swift in Sources */,
 				A4C0DE010000000000000105 /* MovieListViewModel.swift in Sources */,
 				A4C0DE01000000000000010D /* SplashView.swift in Sources */,
 				A4C0DE010000000000000106 /* RootView.swift in Sources */,

@@ -8,29 +8,33 @@
 
 import XCTest
 
-class TheMovieDBSwiftUITests: XCTestCase {
-        
-    override func setUp() {
-        super.setUp()
-        
-        // Put setup code here. This method is called before the invocation of each test method in the class.
-        
-        // In UI tests it is usually best to stop immediately when a failure occurs.
-        continueAfterFailure = false
-        // UI tests must launch the application that they test. Doing this in setup will make sure it happens for each test method.
-        XCUIApplication().launch()
+/// End-to-end smoke: the app must launch to a working UI. This is the one
+/// tier the unit suites can't cover — a broken storyboard reference, a
+/// missing TMDBToken, or a crash in the App struct only surfaces here.
+/// (UI automation stays on XCTest; Swift Testing does not drive XCUIApplication.)
+final class TheMovieDBSwiftUITests: XCTestCase {
 
-        // In UI tests it’s important to set the initial state - such as interface orientation - required for your tests before they run. The setUp method is a good place to do this.
+    override func setUpWithError() throws {
+        continueAfterFailure = false
     }
-    
-    override func tearDown() {
-        // Put teardown code here. This method is called after the invocation of each test method in the class.
-        super.tearDown()
+
+    @MainActor
+    func testLaunchReachesRootUI() throws {
+        let app = XCUIApplication()
+        app.launch()
+
+        // The splash slides away within ~1.5s; the tab bar sits beneath it.
+        XCTAssertTrue(
+            app.tabBars.buttons["Movies"].waitForExistence(timeout: 10),
+            "App should launch to the tab bar with a Movies tab"
+        )
+        XCTAssertTrue(
+            app.tabBars.buttons["Favorites"].exists,
+            "Favorites tab should be present"
+        )
+        XCTAssertTrue(
+            app.textFields["Search movies"].waitForExistence(timeout: 5),
+            "Search bar should be visible on the movie list"
+        )
     }
-    
-    func testExample() {
-        // Use recording to get started writing UI tests.
-        // Use XCTAssert and related functions to verify your tests produce the correct results.
-    }
-    
 }

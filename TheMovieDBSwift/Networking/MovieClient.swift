@@ -19,11 +19,35 @@ struct MovieClient: Sendable {
     }
 
     func discoverMovies() async throws -> [Movie] {
+        try await discoverMovies(filters: DiscoverFilters())
+    }
+
+    /// GET /discover/movie with structured filters — genres, year/decade,
+    /// minimum rating. Rating filters include a vote-count floor so obscure
+    /// titles with three perfect votes don't dominate.
+    func discoverMovies(filters: DiscoverFilters) async throws -> [Movie] {
+        var queryItems = [URLQueryItem(name: "sort_by", value: filters.sortBy)]
+        if !filters.genreIDs.isEmpty {
+            queryItems.append(URLQueryItem(
+                name: "with_genres",
+                value: filters.genreIDs.map(String.init).joined(separator: ",")
+            ))
+        }
+        if let year = filters.releaseYear {
+            queryItems.append(URLQueryItem(name: "primary_release_year", value: String(year)))
+        }
+        if let range = filters.yearRange {
+            queryItems.append(URLQueryItem(name: "primary_release_date.gte", value: "\(range.lowerBound)-01-01"))
+            queryItems.append(URLQueryItem(name: "primary_release_date.lte", value: "\(range.upperBound)-12-31"))
+        }
+        if let rating = filters.minRating {
+            queryItems.append(URLQueryItem(name: "vote_average.gte", value: rating.formatted(.number.precision(.fractionLength(0...1)))))
+            queryItems.append(URLQueryItem(name: "vote_count.gte", value: "100"))
+        }
+
         let endpoint = Endpoint(
             path: "discover/movie",
-            queryItems: [
-                URLQueryItem(name: "sort_by", value: "popularity.desc"),
-            ],
+            queryItems: queryItems,
             headers: tmdbHeaders()
         )
         let response: MovieResponse = try await network.fetch(endpoint)
@@ -89,19 +113,40 @@ struct MovieClient: Sendable {
     }
 }
 
+enum MovieClientError: LocalizedError {
+    case missingToken
+
+    var errorDescription: String? {
+        "TMDBToken missing — set TMDBToken in Secrets.xcconfig (see Secrets.xcconfig.template)"
+    }
+}
+
 extension MovieClient {
     static let tmdbBaseURL = URL(string: "https://api.themoviedb.org/3")!
 
-    /// The production client. The token lands in Info.plist via Secrets.xcconfig.
-    static func live() -> MovieClient {
+    /// The production client, throwing when the token is missing — for
+    /// entry points like App Intents where crashing would kill a Siri or
+    /// Shortcuts request.
+    static func liveThrowing() throws -> MovieClient {
         guard let token = Bundle.main.object(forInfoDictionaryKey: "TMDBToken") as? String,
               !token.isEmpty else {
-            fatalError("TMDBToken missing — set TMDBToken in Secrets.xcconfig (see Secrets.xcconfig.template)")
+            throw MovieClientError.missingToken
         }
         return MovieClient(
             network: URLSessionNetworkService(baseURL: tmdbBaseURL),
             bearerToken: token
         )
+    }
+
+    /// The production client for app launch, where a missing token is a
+    /// build misconfiguration and failing fast is the right behavior.
+    /// The token lands in Info.plist via Secrets.xcconfig.
+    static func live() -> MovieClient {
+        do {
+            return try liveThrowing()
+        } catch {
+            fatalError(error.localizedDescription)
+        }
     }
 }
 

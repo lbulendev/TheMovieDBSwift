@@ -119,7 +119,9 @@ final class MovieListViewModel {
         let query = trimmedQuery
         searchState = .searching
         do {
-            let results = try await client.searchAll(query: query)
+            // The service parses natural language: browse phrases like
+            // "90s action movies" hit /discover, titles hit /search/multi.
+            let results = try await MediaSearchService(client: client).search(query: query)
             searchResults = results
             searchState = results.isEmpty ? .noResults(query: query) : .results
         } catch {
