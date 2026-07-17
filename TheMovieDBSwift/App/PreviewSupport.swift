@@ -10,10 +10,14 @@
 import Foundation
 
 extension MovieClient {
-    /// Serves a canned discover response so previews render the real UI —
-    /// including live poster images — without a TMDB token or network stack.
+    /// Serves canned responses so previews render the real UI — including
+    /// live poster images — without a TMDB token or network stack.
     static var preview: MovieClient {
-        .test { _ in PreviewData.discoverResponseData }
+        .test { endpoint in
+            endpoint.path.hasPrefix("movie/")
+                ? PreviewData.movieDetailsData
+                : PreviewData.discoverResponseData
+        }
     }
 }
 
@@ -117,6 +121,31 @@ enum PreviewData {
 
     static var discoverResponseData: Data {
         Data(discoverResponse.utf8)
+    }
+
+    /// A details-with-credits response served for any movie/{id} request.
+    static let movieDetails = #"""
+    {
+      "id": 640146,
+      "title": "Ant-Man and the Wasp: Quantumania",
+      "backdrop_path": "/8YFL5QQVPy3AgrEQxNYVSgiPEbe.jpg",
+      "credits": {
+        "cast": [
+          { "credit_id": "preview-cast-1", "name": "Paul Rudd", "character": "Scott Lang", "profile_path": null },
+          { "credit_id": "preview-cast-2", "name": "Evangeline Lilly", "character": "Hope van Dyne", "profile_path": null },
+          { "credit_id": "preview-cast-3", "name": "Michael Douglas", "character": "Hank Pym", "profile_path": null },
+          { "credit_id": "preview-cast-4", "name": "Michelle Pfeiffer", "character": "Janet van Dyne", "profile_path": null }
+        ],
+        "crew": [
+          { "name": "Peyton Reed", "job": "Director" },
+          { "name": "Kevin Feige", "job": "Producer" }
+        ]
+      }
+    }
+    """#
+
+    static var movieDetailsData: Data {
+        Data(movieDetails.utf8)
     }
 }
 #endif

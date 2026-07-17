@@ -67,15 +67,22 @@ extension Movie {
     )
 }
 
-extension Movie {
-    private static let imageBase = "https://image.tmdb.org/t/p/"
+/// Composes full TMDB image URLs from the relative paths the API returns.
+enum TMDBImage {
+    private static let base = "https://image.tmdb.org/t/p/"
 
+    static func url(path: String?, size: String) -> URL? {
+        path.flatMap { URL(string: base + size + $0) }
+    }
+}
+
+extension Movie {
     var posterURL: URL? {
-        posterPath.flatMap { URL(string: Movie.imageBase + "w500" + $0) }
+        TMDBImage.url(path: posterPath, size: "w500")
     }
 
     var backdropURL: URL? {
-        backdropPath.flatMap { URL(string: Movie.imageBase + "w780" + $0) }
+        TMDBImage.url(path: backdropPath, size: "w780")
     }
 }
 

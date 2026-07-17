@@ -57,6 +57,52 @@ enum TestFixtures {
     }
     """
 
+    /// A search that matched nothing.
+    static let emptySearchResponse = """
+    {
+      "page": 1,
+      "results": [],
+      "total_pages": 1,
+      "total_results": 0
+    }
+    """
+
+    /// GET /movie/{id}?append_to_response=credits response: a director plus
+    /// a producer in crew, and a cast member with a null profile image.
+    static let movieDetailsResponse = """
+    {
+      "id": 343611,
+      "title": "Jack Reacher: Never Go Back",
+      "backdrop_path": "/detailBackdrop.jpg",
+      "credits": {
+        "cast": [
+          { "credit_id": "cast-1", "name": "Tom Cruise", "character": "Jack Reacher", "profile_path": "/tomCruise.jpg" },
+          { "credit_id": "cast-2", "name": "Cobie Smulders", "character": "Susan Turner", "profile_path": null }
+        ],
+        "crew": [
+          { "name": "Edward Zwick", "job": "Director" },
+          { "name": "Herbert W. Gains", "job": "Producer" }
+        ]
+      }
+    }
+    """
+
+    /// Details with no credited director and an empty cast — e.g. sparsely
+    /// catalogued titles.
+    static let movieDetailsNoDirector = """
+    {
+      "id": 999999,
+      "title": "Obscure Short",
+      "backdrop_path": null,
+      "credits": {
+        "cast": [],
+        "crew": [
+          { "name": "Someone", "job": "Producer" }
+        ]
+      }
+    }
+    """
+
     /// The full movie with its release_date swapped for `releaseDate`.
     static func movieJSON(releaseDate: String) -> String {
         fullMovie.replacingOccurrences(of: "1999-03-31", with: releaseDate)

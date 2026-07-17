@@ -67,6 +67,32 @@ struct SanityTests {
         }
     }
 
+    @Suite("Details helpers", .tags(.decoding))
+    struct DetailsHelpers {
+        private func decodeDetails() throws -> MovieDetails {
+            try JSONDecoder().decode(MovieDetails.self, from: Data(TestFixtures.movieDetailsResponse.utf8))
+        }
+
+        @Test("director picks only Director crew members")
+        func directorPicksDirectorJob() throws {
+            let details = try decodeDetails()
+            #expect(details.director == "Edward Zwick")
+        }
+
+        @Test("Cast thumbnails compose w185 profile URLs; null paths stay nil")
+        func castProfileURLs() throws {
+            let details = try decodeDetails()
+            #expect(details.topCast[0].profileURL?.absoluteString == "https://image.tmdb.org/t/p/w185/tomCruise.jpg")
+            #expect(details.topCast[1].profileURL == nil)
+        }
+
+        @Test("Details backdrop composes a w780 URL")
+        func detailsBackdropURL() throws {
+            let details = try decodeDetails()
+            #expect(details.backdropURL?.absoluteString == "https://image.tmdb.org/t/p/w780/detailBackdrop.jpg")
+        }
+    }
+
     @Suite("View model defaults", .tags(.viewModel))
     @MainActor
     struct ViewModelDefaults {
@@ -77,6 +103,49 @@ struct SanityTests {
             #expect(viewModel.state == .idle)
             #expect(viewModel.movies.isEmpty)
             #expect(viewModel.favoriteMovies.isEmpty)
+            #expect(viewModel.searchState == .idle)
+            #expect(viewModel.searchResults.isEmpty)
+            #expect(viewModel.isOnline)
+        }
+    }
+
+    @Suite("Search gating", .tags(.viewModel))
+    @MainActor
+    struct SearchGating {
+        @Test("canSearch requires a non-blank query")
+        func requiresNonBlankQuery() {
+            let viewModel = makeViewModel()
+
+            #expect(!viewModel.canSearch)
+            viewModel.searchQuery = "   "
+            #expect(!viewModel.canSearch)
+            viewModel.searchQuery = "Jack Reacher"
+            #expect(viewModel.canSearch)
+        }
+
+        @Test("search with a blank query is a no-op")
+        func blankQueryIsNoOp() async {
+            let viewModel = makeViewModel()
+            viewModel.searchQuery = "   "
+
+            await viewModel.search()
+
+            #expect(viewModel.searchState == .idle)
+            #expect(viewModel.searchResults.isEmpty)
+        }
+
+        @Test("clearSearch resets query, results, and state")
+        func clearSearchResets() async {
+            let viewModel = makeViewModel()
+            viewModel.searchQuery = "Matrix"
+            await viewModel.search()
+            #expect(viewModel.searchState == .results)
+
+            viewModel.clearSearch()
+
+            #expect(viewModel.searchQuery.isEmpty)
+            #expect(viewModel.searchResults.isEmpty)
+            #expect(viewModel.searchState == .idle)
         }
     }
 }

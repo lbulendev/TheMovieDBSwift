@@ -53,6 +53,20 @@ struct RegressionTests {
             #expect(pussInBoots.title == "Puss in Boots: The Last Wish")
         }
 
+        // Sparsely catalogued titles have no credited director and an empty
+        // cast; the details screen must render, not crash or fail decoding.
+        @Test("Details without a director decode with director == nil")
+        func detailsWithoutDirector() throws {
+            let details = try JSONDecoder().decode(
+                MovieDetails.self,
+                from: Data(TestFixtures.movieDetailsNoDirector.utf8)
+            )
+
+            #expect(details.director == nil)
+            #expect(details.topCast.isEmpty)
+            #expect(details.backdropURL == nil)
+        }
+
         // Field-for-field verification of named movies from the captured
         // response. movie3 pins integer vote_average ("vote_average": 8);
         // movie4 pins non-Latin titles and language codes.
@@ -110,6 +124,19 @@ struct RegressionTests {
             } catch {
                 Issue.record("expected NetworkError, got \(error)")
             }
+        }
+
+        // URLQueryItem values with spaces must reach TMDB percent-encoded,
+        // not raw — a raw space silently truncates the query server-side.
+        @Test("Search queries with spaces are percent-encoded in the URL")
+        func searchQueryPercentEncoding() throws {
+            let endpoint = Endpoint(
+                path: "search/movie",
+                queryItems: [URLQueryItem(name: "query", value: "Jack Reacher")]
+            )
+            let request = try endpoint.urlRequest(baseURL: URL(string: "https://api.example.com/3")!)
+
+            #expect(request.url?.absoluteString == "https://api.example.com/3/search/movie?query=Jack%20Reacher")
         }
 
         @Test("MovieClient propagates service errors unchanged")
@@ -212,6 +239,81 @@ struct RegressionTests {
             viewModel.toggleFavorite(movie)
             #expect(!viewModel.isFavorite(movie))
             #expect(viewModel.favoriteMovies.isEmpty)
+        }
+
+        @Test("A search with no matches reaches .noResults carrying the query")
+        func searchNoResults() async {
+            let viewModel = makeViewModel { endpoint in
+                endpoint.path == "search/movie"
+                    ? Data(TestFixtures.emptySearchResponse.utf8)
+                    : TestFixtures.discoverResponseData
+            }
+            viewModel.searchQuery = "zzzz no such movie"
+
+            await viewModel.search()
+
+            #expect(viewModel.searchState == .noResults(query: "zzzz no such movie"))
+            #expect(viewModel.searchResults.isEmpty)
+        }
+
+        @Test("A failed search reaches .failed and leaves the popular list untouched")
+        func searchFailureKeepsPopularList() async {
+            let viewModel = makeViewModel { endpoint in
+                if endpoint.path == "search/movie" {
+                    throw NetworkError.httpError(statusCode: 500)
+                }
+                return TestFixtures.discoverResponseData
+            }
+            await viewModel.loadMovies()
+            viewModel.searchQuery = "Matrix"
+
+            await viewModel.search()
+
+            guard case .failed = viewModel.searchState else {
+                Issue.record("expected .failed, got \(viewModel.searchState)")
+                return
+            }
+            #expect(viewModel.state == .loaded)
+            #expect(viewModel.movies.count == 2)
+        }
+
+        // Requirement: with no network, the search button must be disabled
+        // and a search attempt must be a no-op.
+        @Test("Going offline disables search; coming back online re-enables it")
+        func offlineDisablesSearch() async {
+            let viewModel = makeViewModel()
+            viewModel.searchQuery = "Matrix"
+            #expect(viewModel.canSearch)
+
+            viewModel.updateConnectivity(isOnline: false)
+            #expect(!viewModel.canSearch)
+
+            await viewModel.search()
+            #expect(viewModel.searchState == .idle)
+
+            viewModel.updateConnectivity(isOnline: true)
+            #expect(viewModel.canSearch)
+        }
+
+        @Test("A failed details fetch returns .failed and leaves the list untouched")
+        func detailsFailureKeepsList() async {
+            let viewModel = makeViewModel { endpoint in
+                if endpoint.path.hasPrefix("movie/") {
+                    throw NetworkError.httpError(statusCode: 500)
+                }
+                return TestFixtures.discoverResponseData
+            }
+            await viewModel.loadMovies()
+
+            let state = await viewModel.fetchDetails(for: viewModel.movies[0])
+
+            guard case .failed(let message) = state else {
+                Issue.record("expected .failed, got \(state)")
+                return
+            }
+            #expect(!message.isEmpty)
+            #expect(viewModel.state == .loaded)
+            #expect(viewModel.movies.count == 2)
         }
 
         @Test("Favorites persist across view model instances")

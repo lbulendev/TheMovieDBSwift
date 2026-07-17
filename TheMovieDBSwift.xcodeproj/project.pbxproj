@@ -14,6 +14,8 @@
 		A4C0DE010000000000000103 /* NetworkService.swift in Sources */ = {isa = PBXBuildFile; fileRef = A4C0DE010000000000000003 /* NetworkService.swift */; };
 		A4C0DE010000000000000104 /* MovieClient.swift in Sources */ = {isa = PBXBuildFile; fileRef = A4C0DE010000000000000004 /* MovieClient.swift */; };
 		A4C0DE01000000000000010B /* MockNetworkService.swift in Sources */ = {isa = PBXBuildFile; fileRef = A4C0DE01000000000000000B /* MockNetworkService.swift */; };
+		A4C0DE01000000000000010E /* NetworkMonitor.swift in Sources */ = {isa = PBXBuildFile; fileRef = A4C0DE01000000000000000E /* NetworkMonitor.swift */; };
+		A4C0DE01000000000000010F /* MovieDetails.swift in Sources */ = {isa = PBXBuildFile; fileRef = A4C0DE01000000000000000F /* MovieDetails.swift */; };
 		A4C0DE01000000000000010C /* PreviewSupport.swift in Sources */ = {isa = PBXBuildFile; fileRef = A4C0DE01000000000000000C /* PreviewSupport.swift */; };
 		A4C0DE01000000000000010D /* SplashView.swift in Sources */ = {isa = PBXBuildFile; fileRef = A4C0DE01000000000000000D /* SplashView.swift */; };
 		A4C0DE010000000000000105 /* MovieListViewModel.swift in Sources */ = {isa = PBXBuildFile; fileRef = A4C0DE010000000000000005 /* MovieListViewModel.swift */; };
@@ -67,6 +69,8 @@
 		A4C0DE01000000000000000B /* MockNetworkService.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; name = MockNetworkService.swift; path = Networking/MockNetworkService.swift; sourceTree = "<group>"; };
 		A4C0DE01000000000000000C /* PreviewSupport.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; name = PreviewSupport.swift; path = App/PreviewSupport.swift; sourceTree = "<group>"; };
 		A4C0DE01000000000000000D /* SplashView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; name = SplashView.swift; path = Views/SplashView.swift; sourceTree = "<group>"; };
+		A4C0DE01000000000000000E /* NetworkMonitor.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; name = NetworkMonitor.swift; path = Networking/NetworkMonitor.swift; sourceTree = "<group>"; };
+		A4C0DE01000000000000000F /* MovieDetails.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; name = MovieDetails.swift; path = Models/MovieDetails.swift; sourceTree = "<group>"; };
 		A4E666A11E74B948002FA978 /* TheMovieDBSwift.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = TheMovieDBSwift.app; sourceTree = BUILT_PRODUCTS_DIR; };
 		A4E666AE1E74B948002FA978 /* Assets.xcassets */ = {isa = PBXFileReference; lastKnownFileType = folder.assetcatalog; path = Assets.xcassets; sourceTree = "<group>"; };
 		A4E666B31E74B948002FA978 /* Info.plist */ = {isa = PBXFileReference; lastKnownFileType = text.plist.xml; path = Info.plist; sourceTree = "<group>"; };
@@ -124,6 +128,7 @@
 				A4C0DE010000000000000002 /* Endpoint.swift */,
 				A4C0DE010000000000000003 /* NetworkService.swift */,
 				A4C0DE010000000000000004 /* MovieClient.swift */,
+				A4C0DE01000000000000000E /* NetworkMonitor.swift */,
 				A4C0DE01000000000000000B /* MockNetworkService.swift */,
 			);
 			name = Networking;
@@ -200,6 +205,7 @@
 			isa = PBXGroup;
 			children = (
 				A438E8C21F37BCA20078C5CA /* Movie.swift */,
+				A4C0DE01000000000000000F /* MovieDetails.swift */,
 			);
 			name = Models;
 			sourceTree = "<group>";
@@ -361,8 +367,10 @@
 				A4C0DE010000000000000103 /* NetworkService.swift in Sources */,
 				A4C0DE010000000000000104 /* MovieClient.swift in Sources */,
 				A4C0DE01000000000000010B /* MockNetworkService.swift in Sources */,
+				A4C0DE01000000000000010E /* NetworkMonitor.swift in Sources */,
 				A4C0DE01000000000000010C /* PreviewSupport.swift in Sources */,
 				A438E8C71F37BCA20078C5CA /* Movie.swift in Sources */,
+				A4C0DE01000000000000010F /* MovieDetails.swift in Sources */,
 				A4C0DE010000000000000105 /* MovieListViewModel.swift in Sources */,
 				A4C0DE01000000000000010D /* SplashView.swift in Sources */,
 				A4C0DE010000000000000106 /* RootView.swift in Sources */,
