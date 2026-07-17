@@ -86,11 +86,19 @@ func makeIsolatedDefaults() -> UserDefaults {
     return defaults
 }
 
+/// Routes each endpoint to a plausible canned response: discover for the
+/// popular list, the mixed movie/TV fixture for multi search.
+@Sendable func defaultTestResponder(_ endpoint: Endpoint) throws -> Data {
+    endpoint.path == "search/multi"
+        ? Data(TestFixtures.multiSearchResponse.utf8)
+        : TestFixtures.discoverResponseData
+}
+
 @MainActor
 func makeViewModel(
     defaults: UserDefaults? = nil,
     bannerDuration: Duration = .seconds(3),
-    respond: @escaping @Sendable (Endpoint) throws -> Data = { _ in TestFixtures.discoverResponseData }
+    respond: @escaping @Sendable (Endpoint) throws -> Data = defaultTestResponder
 ) -> MovieListViewModel {
     MovieListViewModel(
         client: .test(respond: respond),

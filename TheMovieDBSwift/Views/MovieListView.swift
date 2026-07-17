@@ -22,6 +22,14 @@ struct MovieListView: View {
             .navigationDestination(for: Movie.self) { movie in
                 MovieDetailView(movie: movie, viewModel: viewModel)
             }
+            .navigationDestination(for: MediaItem.self) { item in
+                switch item {
+                case .movie(let movie):
+                    MovieDetailView(movie: movie, viewModel: viewModel)
+                case .tvShow(let show):
+                    TVShowDetailView(show: show, viewModel: viewModel)
+                }
+            }
             .overlay(alignment: .top) {
                 if let message = viewModel.bannerMessage {
                     ErrorBanner(message: message)
@@ -91,7 +99,12 @@ struct MovieListView: View {
             ProgressView("Searching…")
             Spacer()
         case .results:
-            movieList(viewModel.searchResults)
+            List(viewModel.searchResults) { item in
+                NavigationLink(value: item) {
+                    MediaRowView(item: item, isFavorite: viewModel.isFavorite(item))
+                }
+            }
+            .listStyle(.plain)
         case .noResults(let query):
             ContentUnavailableView {
                 Label("No Results Found", systemImage: "magnifyingglass")

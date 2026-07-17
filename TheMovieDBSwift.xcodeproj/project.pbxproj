@@ -16,6 +16,11 @@
 		A4C0DE01000000000000010B /* MockNetworkService.swift in Sources */ = {isa = PBXBuildFile; fileRef = A4C0DE01000000000000000B /* MockNetworkService.swift */; };
 		A4C0DE01000000000000010E /* NetworkMonitor.swift in Sources */ = {isa = PBXBuildFile; fileRef = A4C0DE01000000000000000E /* NetworkMonitor.swift */; };
 		A4C0DE01000000000000010F /* MovieDetails.swift in Sources */ = {isa = PBXBuildFile; fileRef = A4C0DE01000000000000000F /* MovieDetails.swift */; };
+		A4C0DE010000000000000110 /* TVShow.swift in Sources */ = {isa = PBXBuildFile; fileRef = A4C0DE010000000000000010 /* TVShow.swift */; };
+		A4C0DE010000000000000111 /* MediaItem.swift in Sources */ = {isa = PBXBuildFile; fileRef = A4C0DE010000000000000011 /* MediaItem.swift */; };
+		A4C0DE010000000000000112 /* TVShowDetails.swift in Sources */ = {isa = PBXBuildFile; fileRef = A4C0DE010000000000000012 /* TVShowDetails.swift */; };
+		A4C0DE010000000000000113 /* MediaRowView.swift in Sources */ = {isa = PBXBuildFile; fileRef = A4C0DE010000000000000013 /* MediaRowView.swift */; };
+		A4C0DE010000000000000114 /* TVShowDetailView.swift in Sources */ = {isa = PBXBuildFile; fileRef = A4C0DE010000000000000014 /* TVShowDetailView.swift */; };
 		A4C0DE01000000000000010C /* PreviewSupport.swift in Sources */ = {isa = PBXBuildFile; fileRef = A4C0DE01000000000000000C /* PreviewSupport.swift */; };
 		A4C0DE01000000000000010D /* SplashView.swift in Sources */ = {isa = PBXBuildFile; fileRef = A4C0DE01000000000000000D /* SplashView.swift */; };
 		A4C0DE010000000000000105 /* MovieListViewModel.swift in Sources */ = {isa = PBXBuildFile; fileRef = A4C0DE010000000000000005 /* MovieListViewModel.swift */; };
@@ -71,6 +76,11 @@
 		A4C0DE01000000000000000D /* SplashView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; name = SplashView.swift; path = Views/SplashView.swift; sourceTree = "<group>"; };
 		A4C0DE01000000000000000E /* NetworkMonitor.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; name = NetworkMonitor.swift; path = Networking/NetworkMonitor.swift; sourceTree = "<group>"; };
 		A4C0DE01000000000000000F /* MovieDetails.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; name = MovieDetails.swift; path = Models/MovieDetails.swift; sourceTree = "<group>"; };
+		A4C0DE010000000000000010 /* TVShow.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; name = TVShow.swift; path = Models/TVShow.swift; sourceTree = "<group>"; };
+		A4C0DE010000000000000011 /* MediaItem.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; name = MediaItem.swift; path = Models/MediaItem.swift; sourceTree = "<group>"; };
+		A4C0DE010000000000000012 /* TVShowDetails.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; name = TVShowDetails.swift; path = Models/TVShowDetails.swift; sourceTree = "<group>"; };
+		A4C0DE010000000000000013 /* MediaRowView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; name = MediaRowView.swift; path = Views/MediaRowView.swift; sourceTree = "<group>"; };
+		A4C0DE010000000000000014 /* TVShowDetailView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; name = TVShowDetailView.swift; path = Views/TVShowDetailView.swift; sourceTree = "<group>"; };
 		A4E666A11E74B948002FA978 /* TheMovieDBSwift.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = TheMovieDBSwift.app; sourceTree = BUILT_PRODUCTS_DIR; };
 		A4E666AE1E74B948002FA978 /* Assets.xcassets */ = {isa = PBXFileReference; lastKnownFileType = folder.assetcatalog; path = Assets.xcassets; sourceTree = "<group>"; };
 		A4E666B31E74B948002FA978 /* Info.plist */ = {isa = PBXFileReference; lastKnownFileType = text.plist.xml; path = Info.plist; sourceTree = "<group>"; };
@@ -206,6 +216,9 @@
 			children = (
 				A438E8C21F37BCA20078C5CA /* Movie.swift */,
 				A4C0DE01000000000000000F /* MovieDetails.swift */,
+				A4C0DE010000000000000010 /* TVShow.swift */,
+				A4C0DE010000000000000012 /* TVShowDetails.swift */,
+				A4C0DE010000000000000011 /* MediaItem.swift */,
 			);
 			name = Models;
 			sourceTree = "<group>";
@@ -218,7 +231,9 @@
 				A4C0DE010000000000000006 /* RootView.swift */,
 				A4C0DE010000000000000007 /* MovieListView.swift */,
 				A4C0DE010000000000000008 /* MovieRowView.swift */,
+				A4C0DE010000000000000013 /* MediaRowView.swift */,
 				A4C0DE010000000000000009 /* MovieDetailView.swift */,
+				A4C0DE010000000000000014 /* TVShowDetailView.swift */,
 				A4C0DE01000000000000000A /* FavoritesView.swift */,
 			);
 			name = Views;
@@ -371,6 +386,11 @@
 				A4C0DE01000000000000010C /* PreviewSupport.swift in Sources */,
 				A438E8C71F37BCA20078C5CA /* Movie.swift in Sources */,
 				A4C0DE01000000000000010F /* MovieDetails.swift in Sources */,
+				A4C0DE010000000000000110 /* TVShow.swift in Sources */,
+				A4C0DE010000000000000111 /* MediaItem.swift in Sources */,
+				A4C0DE010000000000000112 /* TVShowDetails.swift in Sources */,
+				A4C0DE010000000000000113 /* MediaRowView.swift in Sources */,
+				A4C0DE010000000000000114 /* TVShowDetailView.swift in Sources */,
 				A4C0DE010000000000000105 /* MovieListViewModel.swift in Sources */,
 				A4C0DE01000000000000010D /* SplashView.swift in Sources */,
 				A4C0DE010000000000000106 /* RootView.swift in Sources */,

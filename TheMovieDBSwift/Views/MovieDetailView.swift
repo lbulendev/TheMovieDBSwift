@@ -129,7 +129,7 @@ struct MovieDetailView: View {
 
 /// One entry in the horizontal cast rail: circular headshot, name, role.
 struct CastMemberView: View {
-    let member: MovieDetails.CastMember
+    let member: CastMember
 
     @ScaledMetric(relativeTo: .caption) private var thumbnailSize: CGFloat = 72
 

@@ -43,6 +43,33 @@ struct MovieClient: Sendable {
         return response.results
     }
 
+    /// GET /search/multi?query=… — movies and TV series in one ranked list.
+    /// Person results are skipped during decoding.
+    func searchAll(query: String) async throws -> [MediaItem] {
+        let endpoint = Endpoint(
+            path: "search/multi",
+            queryItems: [
+                URLQueryItem(name: "query", value: query),
+            ],
+            headers: tmdbHeaders()
+        )
+        let response: MultiSearchResponse = try await network.fetch(endpoint)
+        return response.results
+    }
+
+    /// GET /tv/{id}?append_to_response=credits — series details plus cast
+    /// and crew in one request.
+    func tvShowDetails(id: Int) async throws -> TVShowDetails {
+        let endpoint = Endpoint(
+            path: "tv/\(id)",
+            queryItems: [
+                URLQueryItem(name: "append_to_response", value: "credits"),
+            ],
+            headers: tmdbHeaders()
+        )
+        return try await network.fetch(endpoint)
+    }
+
     /// GET /movie/{id}?append_to_response=credits — details plus cast and
     /// crew in one request instead of a second /credits round trip.
     func movieDetails(id: Int) async throws -> MovieDetails {
