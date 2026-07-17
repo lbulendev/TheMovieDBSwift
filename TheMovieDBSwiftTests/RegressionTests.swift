@@ -371,11 +371,11 @@ struct RegressionTests {
 
             viewModel.toggleFavorite(movie)
             #expect(viewModel.isFavorite(movie))
-            #expect(viewModel.favoriteMovies == [movie])
+            #expect(viewModel.favoriteItems == [.movie(movie)])
 
             viewModel.toggleFavorite(movie)
             #expect(!viewModel.isFavorite(movie))
-            #expect(viewModel.favoriteMovies.isEmpty)
+            #expect(viewModel.favoriteItems.isEmpty)
         }
 
         @Test("A search with no matches reaches .noResults carrying the query")
@@ -473,19 +473,92 @@ struct RegressionTests {
             #expect(viewModel.isFavorite(tvItem))
         }
 
-        // Favorites stored before TV support were raw movie ids under the
-        // old key; they must migrate to namespaced keys, not be lost.
-        @Test("Legacy movie-only favorites migrate to namespaced keys")
-        func legacyFavoritesMigrate() {
+        // Favorites stored before snapshots were id-only (two generations:
+        // raw [Int] movie ids, then namespaced [String] ids). Hearts must
+        // survive immediately; snapshots hydrate when the item next appears.
+        @Test("Legacy movie-id favorites keep hearts and hydrate from the popular list")
+        func legacyFavoritesMigrate() async {
             let defaults = makeIsolatedDefaults()
             defaults.set([9999, 603], forKey: "favoriteMovieIDs")
 
             let viewModel = makeViewModel(defaults: defaults)
 
+            // Hearts show before any snapshot exists; the tab is still empty.
             #expect(viewModel.isFavorite(Movie.sample))
             #expect(viewModel.favoriteIDs == ["movie-9999", "movie-603"])
+            #expect(viewModel.favoriteItems.isEmpty)
             #expect(defaults.object(forKey: "favoriteMovieIDs") == nil)
-            #expect(defaults.array(forKey: "favoriteMediaIDs") != nil)
+
+            // The popular list contains movie 603 — loading it promotes the
+            // legacy id to a renderable snapshot; 9999 stays pending.
+            await viewModel.loadMovies()
+
+            #expect(viewModel.favoriteItems.map(\.id) == ["movie-603"])
+            #expect(viewModel.legacyFavoriteIDs == ["movie-9999"])
+            #expect(viewModel.isFavorite(Movie.sample))
+        }
+
+        @Test("Legacy namespaced favorites keep hearts and hydrate from search results")
+        func legacyNamespacedFavoritesMigrate() async {
+            let defaults = makeIsolatedDefaults()
+            defaults.set(["tv-108978"], forKey: "favoriteMediaIDs")
+
+            let viewModel = makeViewModel(defaults: defaults)
+            #expect(viewModel.favoriteIDs == ["tv-108978"])
+            #expect(viewModel.favoriteItems.isEmpty)
+            #expect(defaults.object(forKey: "favoriteMediaIDs") == nil)
+
+            // The multi-search fixture contains the Reacher series (108978).
+            viewModel.searchQuery = "Reacher"
+            await viewModel.search()
+
+            #expect(viewModel.favoriteItems.map(\.id) == ["tv-108978"])
+            #expect(viewModel.legacyFavoriteIDs.isEmpty)
+        }
+
+        // The reported bug: a TV show favorited from search results vanished
+        // from the Favorites tab because only loaded movies were rendered.
+        @Test("A TV favorite stays in the favorites list after clearing search")
+        func tvFavoriteSurvivesClearSearch() async {
+            let viewModel = makeViewModel()
+            viewModel.searchQuery = "Jack Reacher"
+            await viewModel.search()
+            let tvItem = viewModel.searchResults[1]
+            #expect(tvItem.mediaTypeLabel == "TV")
+
+            viewModel.toggleFavorite(tvItem)
+            viewModel.clearSearch()
+
+            #expect(viewModel.favoriteItems == [tvItem])
+            #expect(viewModel.isFavorite(tvItem))
+        }
+
+        // Snapshots persist in wire format; optional fields and nil dates
+        // must survive the encode → decode round trip.
+        @Test("Favorite snapshots round-trip nil image paths and dates")
+        func snapshotRoundTripPreservesNilFields() throws {
+            let sparse = try JSONDecoder().decode(
+                Movie.self,
+                from: Data(TestFixtures.movieWithMissingOptionals.utf8)
+            )
+            let item = MediaItem.movie(sparse)
+
+            let data = try JSONEncoder().encode([item])
+            let decoded = try JSONDecoder().decode([MediaItem].self, from: data)
+
+            #expect(decoded == [item])
+        }
+
+        @Test("Favorites list orders newest first")
+        func favoritesOrderNewestFirst() {
+            let viewModel = makeViewModel()
+            let movieItem = MediaItem.movie(.sample)
+            let tvItem = MediaItem.tvShow(.sample)
+
+            viewModel.toggleFavorite(movieItem)
+            viewModel.toggleFavorite(tvItem)
+
+            #expect(viewModel.favoriteItems == [tvItem, movieItem])
         }
 
         @Test("A failed TV details fetch returns .failed and leaves the list untouched")

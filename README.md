@@ -10,7 +10,7 @@ A small iOS app that browses and searches movies and TV series from [The Movie D
 - **Siri, Shortcuts & Spotlight** — two App Intents share the in-app search service: `Search & Show Results` opens the app with the results on screen (this one carries the Siri phrases — "Search TheMovieDBSwift for movies"), while `Find Movies & TV (Background)` runs without opening the app and returns `MediaEntity` values (title, type, year, rating) for use in Shortcuts flows
 - **Movie details** — backdrop, stats, overview, director, and a cast thumbnail rail from `/movie/{id}?append_to_response=credits`
 - **TV series details** — seasons/episodes counts, creators, and cast from `/tv/{id}?append_to_response=credits`
-- **Favorites** — movies and shows, persisted locally in their own tab; keys are namespaced (`movie-603` vs `tv-603`) because TMDB's movie and TV catalogs have colliding ids, with one-time migration of favorites saved before TV support
+- **Favorites** — movies and shows together in their own tab, persisted as full JSON snapshots (in TMDB wire format, so one coding path serves network and storage) — the tab renders offline and independently of what's currently loaded. Ids are namespaced (`movie-603` vs `tv-603`) because TMDB's catalogs have colliding ids; both earlier id-only favorite formats migrate automatically, keeping hearts immediately and hydrating into snapshots as items reappear
 - **Polish** — animated launch (app icon glides off the static launch screen, honoring Reduce Motion), dark mode, and Dynamic Type (`@ScaledMetric` artwork, semantic colors/fonts, dedicated previews)
 
 ## Architecture

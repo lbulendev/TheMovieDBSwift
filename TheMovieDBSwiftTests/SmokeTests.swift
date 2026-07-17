@@ -235,6 +235,26 @@ struct SmokeTests {
             #expect(viewModel.searchResults.allSatisfy { $0.mediaTypeLabel == "Movie" })
         }
 
+        @Test("Favoriting a movie and a TV show lists both, surviving relaunch")
+        func mixedFavoritesListAndPersist() async {
+            let defaults = makeIsolatedDefaults()
+            let first = makeViewModel(defaults: defaults)
+            await first.loadMovies()
+            first.searchQuery = "Jack Reacher"
+            await first.search()
+
+            first.toggleFavorite(first.movies[0])
+            first.toggleFavorite(first.searchResults[1])
+
+            #expect(first.favoriteItems.count == 2)
+            #expect(Set(first.favoriteItems.map(\.mediaTypeLabel)) == ["Movie", "TV"])
+
+            // A fresh view model on the same defaults decodes the snapshots —
+            // the favorites tab renders both without any list being loaded.
+            let second = makeViewModel(defaults: defaults)
+            #expect(second.favoriteItems == first.favoriteItems)
+        }
+
         @Test("fetchDetails returns .loaded with director and cast")
         func fetchDetailsSucceeds() async {
             let viewModel = makeViewModel { endpoint in

@@ -31,9 +31,22 @@ final class MovieListViewModel {
     private(set) var movies: [Movie] = []
     private(set) var state: LoadState = .idle
 
-    /// Favorites are keyed by MediaItem id ("movie-603" / "tv-603") because
-    /// TMDB movie and TV ids live in separate catalogs and can collide.
-    private(set) var favoriteIDs: Set<String>
+    /// Snapshots of favorited items, newest first, persisted as JSON — so the
+    /// Favorites tab renders movies AND TV shows without needing them in any
+    /// currently loaded list. Ids stay namespaced ("movie-603" / "tv-603")
+    /// because TMDB's movie and TV catalogs can collide.
+    private(set) var favoriteItems: [MediaItem] = []
+
+    /// Ids favorited before snapshots existed. They can't be rendered in the
+    /// tab without a snapshot; hearts still show everywhere, and each one is
+    /// promoted to a snapshot when its item next passes through the popular
+    /// list or search results.
+    private(set) var legacyFavoriteIDs: Set<String> = []
+
+    /// Every favorited id — snapshots plus not-yet-hydrated legacy ids.
+    var favoriteIDs: Set<String> {
+        Set(favoriteItems.map(\.id)).union(legacyFavoriteIDs)
+    }
 
     var searchQuery = ""
     private(set) var searchState: SearchState = .idle
@@ -51,8 +64,10 @@ final class MovieListViewModel {
     private let defaults: UserDefaults
     private let bannerDuration: Duration
     @ObservationIgnored private var bannerDismissTask: Task<Void, Never>?
-    private static let favoritesKey = "favoriteMediaIDs"
-    private static let legacyFavoritesKey = "favoriteMovieIDs"
+    private static let favoritesKey = "favoriteItemsV2"
+    private static let legacyIDsKey = "favoriteLegacyIDs"
+    private static let legacyMediaIDsKey = "favoriteMediaIDs"
+    private static let legacyMovieIDsKey = "favoriteMovieIDs"
 
     init(
         client: MovieClient,
@@ -62,18 +77,26 @@ final class MovieListViewModel {
         self.client = client
         self.defaults = defaults
         self.bannerDuration = bannerDuration
-        // Migrate pre-TV favorites, which were stored as raw movie ids.
-        if let legacyIDs = defaults.array(forKey: Self.legacyFavoritesKey) as? [Int] {
-            favoriteIDs = Set(legacyIDs.map { MediaItem.movieKey($0) })
-            defaults.set(Array(favoriteIDs), forKey: Self.favoritesKey)
-            defaults.removeObject(forKey: Self.legacyFavoritesKey)
-        } else {
-            favoriteIDs = Set(defaults.array(forKey: Self.favoritesKey) as? [String] ?? [])
-        }
-    }
 
-    var favoriteMovies: [Movie] {
-        movies.filter { favoriteIDs.contains(MediaItem.movieKey($0.id)) }
+        if let data = defaults.data(forKey: Self.favoritesKey),
+           let items = try? JSONDecoder().decode([MediaItem].self, from: data) {
+            favoriteItems = items
+        }
+
+        // Fold both earlier favorite formats into the pending-hydration set:
+        // [String] namespaced ids, and the original [Int] movie ids.
+        var legacy = Set(defaults.stringArray(forKey: Self.legacyIDsKey) ?? [])
+        if let namespacedIDs = defaults.array(forKey: Self.legacyMediaIDsKey) as? [String] {
+            legacy.formUnion(namespacedIDs)
+            defaults.removeObject(forKey: Self.legacyMediaIDsKey)
+        }
+        if let movieIDs = defaults.array(forKey: Self.legacyMovieIDsKey) as? [Int] {
+            legacy.formUnion(movieIDs.map { MediaItem.movieKey($0) })
+            defaults.removeObject(forKey: Self.legacyMovieIDsKey)
+        }
+        legacy.subtract(favoriteItems.map(\.id))
+        legacyFavoriteIDs = legacy
+        persistLegacyFavorites()
     }
 
     func loadMovies() async {
@@ -85,6 +108,7 @@ final class MovieListViewModel {
         do {
             movies = try await client.discoverMovies()
             state = .loaded
+            hydrateLegacyFavorites(from: movies.map { .movie($0) })
         } catch {
             if movies.isEmpty {
                 state = .failed(message: error.localizedDescription)
@@ -124,6 +148,7 @@ final class MovieListViewModel {
             let results = try await MediaSearchService(client: client).search(query: query)
             searchResults = results
             searchState = results.isEmpty ? .noResults(query: query) : .results
+            hydrateLegacyFavorites(from: results)
         } catch {
             searchResults = []
             searchState = .failed(message: error.localizedDescription)
@@ -178,11 +203,11 @@ final class MovieListViewModel {
     // MARK: Favorites
 
     func isFavorite(_ movie: Movie) -> Bool {
-        favoriteIDs.contains(MediaItem.movieKey(movie.id))
+        isFavorite(.movie(movie))
     }
 
     func toggleFavorite(_ movie: Movie) {
-        toggleFavorite(key: MediaItem.movieKey(movie.id))
+        toggleFavorite(.movie(movie))
     }
 
     func isFavorite(_ item: MediaItem) -> Bool {
@@ -190,13 +215,44 @@ final class MovieListViewModel {
     }
 
     func toggleFavorite(_ item: MediaItem) {
-        toggleFavorite(key: item.id)
+        if let index = favoriteItems.firstIndex(where: { $0.id == item.id }) {
+            favoriteItems.remove(at: index)
+        } else if legacyFavoriteIDs.contains(item.id) {
+            // Unfavoriting a legacy heart that never got a snapshot.
+            legacyFavoriteIDs.remove(item.id)
+            persistLegacyFavorites()
+            return
+        } else {
+            favoriteItems.insert(item, at: 0)
+        }
+        persistFavorites()
     }
 
-    private func toggleFavorite(key: String) {
-        if !favoriteIDs.insert(key).inserted {
-            favoriteIDs.remove(key)
+    /// Promotes legacy id-only favorites to renderable snapshots whenever
+    /// their items pass through a loaded list.
+    private func hydrateLegacyFavorites(from items: [MediaItem]) {
+        guard !legacyFavoriteIDs.isEmpty else { return }
+        var hydrated = false
+        for item in items where legacyFavoriteIDs.contains(item.id) {
+            legacyFavoriteIDs.remove(item.id)
+            favoriteItems.append(item)
+            hydrated = true
         }
-        defaults.set(Array(favoriteIDs), forKey: Self.favoritesKey)
+        if hydrated {
+            persistFavorites()
+            persistLegacyFavorites()
+        }
+    }
+
+    private func persistFavorites() {
+        defaults.set(try? JSONEncoder().encode(favoriteItems), forKey: Self.favoritesKey)
+    }
+
+    private func persistLegacyFavorites() {
+        if legacyFavoriteIDs.isEmpty {
+            defaults.removeObject(forKey: Self.legacyIDsKey)
+        } else {
+            defaults.set(legacyFavoriteIDs.sorted(), forKey: Self.legacyIDsKey)
+        }
     }
 }

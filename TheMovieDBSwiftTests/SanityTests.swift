@@ -203,6 +203,29 @@ struct SanityTests {
         }
     }
 
+    @Suite("Favorite snapshot coding", .tags(.decoding))
+    struct FavoriteSnapshotCoding {
+        @Test("A movie item round-trips through JSON unchanged")
+        func movieRoundTrip() throws {
+            let item = MediaItem.movie(.sample)
+            let data = try JSONEncoder().encode(item)
+            #expect(try JSONDecoder().decode(MediaItem.self, from: data) == item)
+        }
+
+        @Test("A TV item round-trips through JSON unchanged")
+        func tvRoundTrip() throws {
+            let item = MediaItem.tvShow(.sample)
+            let data = try JSONEncoder().encode(item)
+            #expect(try JSONDecoder().decode(MediaItem.self, from: data) == item)
+        }
+
+        @Test("Dates encode back to TMDB's yyyy-MM-dd wire format")
+        func wireDateFormat() throws {
+            let date = try Date("2024-06-15", strategy: Movie.releaseDateStrategy)
+            #expect(Movie.wireDateString(date) == "2024-06-15")
+        }
+    }
+
     @Suite("View model defaults", .tags(.viewModel))
     @MainActor
     struct ViewModelDefaults {
@@ -212,7 +235,7 @@ struct SanityTests {
 
             #expect(viewModel.state == .idle)
             #expect(viewModel.movies.isEmpty)
-            #expect(viewModel.favoriteMovies.isEmpty)
+            #expect(viewModel.favoriteItems.isEmpty)
             #expect(viewModel.searchState == .idle)
             #expect(viewModel.searchResults.isEmpty)
             #expect(viewModel.isOnline)

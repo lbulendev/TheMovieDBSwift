@@ -14,24 +14,29 @@ struct FavoritesView: View {
     var body: some View {
         NavigationStack {
             Group {
-                if viewModel.favoriteMovies.isEmpty {
+                if viewModel.favoriteItems.isEmpty {
                     ContentUnavailableView(
                         "No Favorites Yet",
                         systemImage: "heart",
-                        description: Text("Tap “Add to Favorites” on a movie to see it here.")
+                        description: Text("Tap “Add to Favorites” on a movie or show to see it here.")
                     )
                 } else {
-                    List(viewModel.favoriteMovies) { movie in
-                        NavigationLink(value: movie) {
-                            MovieRowView(movie: movie, isFavorite: true)
+                    List(viewModel.favoriteItems) { item in
+                        NavigationLink(value: item) {
+                            MediaRowView(item: item, isFavorite: true)
                         }
                     }
                     .listStyle(.plain)
                 }
             }
             .navigationTitle("Favorites")
-            .navigationDestination(for: Movie.self) { movie in
-                MovieDetailView(movie: movie, viewModel: viewModel)
+            .navigationDestination(for: MediaItem.self) { item in
+                switch item {
+                case .movie(let movie):
+                    MovieDetailView(movie: movie, viewModel: viewModel)
+                case .tvShow(let show):
+                    TVShowDetailView(show: show, viewModel: viewModel)
+                }
             }
         }
     }
