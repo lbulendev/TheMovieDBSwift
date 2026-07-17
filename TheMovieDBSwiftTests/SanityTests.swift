@@ -65,6 +65,88 @@ struct SanityTests {
             #expect(Movie.sample.posterURL?.absoluteString == "https://image.tmdb.org/t/p/w500/samplePoster.jpg")
             #expect(Movie.sample.backdropURL?.absoluteString == "https://image.tmdb.org/t/p/w780/sampleBackdrop.jpg")
         }
+
+        @Test("The sample TV show composes image URLs")
+        func tvSampleComposesImageURLs() {
+            #expect(TVShow.sample.posterURL?.absoluteString == "https://image.tmdb.org/t/p/w500/sampleSeriesPoster.jpg")
+            #expect(TVShow.sample.backdropURL?.absoluteString == "https://image.tmdb.org/t/p/w780/sampleSeriesBackdrop.jpg")
+        }
+    }
+
+    @Suite("Media item accessors", .tags(.decoding))
+    struct MediaItemAccessors {
+        @Test("A movie item surfaces movie fields")
+        func movieAccessors() {
+            let item = MediaItem.movie(.sample)
+
+            #expect(item.id == "movie-9999")
+            #expect(item.displayTitle == "Sample Movie")
+            #expect(item.mediaTypeLabel == "Movie")
+            #expect(item.displayDate == Movie.sample.releaseDate)
+            #expect(item.posterURL == Movie.sample.posterURL)
+        }
+
+        @Test("A TV item surfaces show fields")
+        func tvAccessors() {
+            let item = MediaItem.tvShow(.sample)
+
+            #expect(item.id == "tv-9999")
+            #expect(item.displayTitle == "Sample Series")
+            #expect(item.mediaTypeLabel == "TV")
+            #expect(item.displayDate == TVShow.sample.firstAirDate)
+            #expect(item.posterURL == TVShow.sample.posterURL)
+        }
+    }
+
+    @Suite("TV details helpers", .tags(.decoding))
+    struct TVDetailsHelpers {
+        private func decodeDetails() throws -> TVShowDetails {
+            try JSONDecoder().decode(TVShowDetails.self, from: Data(TestFixtures.tvShowDetailsResponse.utf8))
+        }
+
+        @Test("creators joins created_by names")
+        func creatorsJoined() throws {
+            let details = try decodeDetails()
+            #expect(details.creators == "Nick Santora")
+        }
+
+        @Test("seasonsSummary formats season and episode counts")
+        func seasonsSummary() throws {
+            let details = try decodeDetails()
+            #expect(details.seasonsSummary == "3 seasons · 24 episodes")
+        }
+
+        @Test("TV details backdrop composes a w780 URL")
+        func tvDetailsBackdropURL() throws {
+            let details = try decodeDetails()
+            #expect(details.backdropURL?.absoluteString == "https://image.tmdb.org/t/p/w780/reacherSeriesBackdrop.jpg")
+        }
+    }
+
+    @Suite("Details helpers", .tags(.decoding))
+    struct DetailsHelpers {
+        private func decodeDetails() throws -> MovieDetails {
+            try JSONDecoder().decode(MovieDetails.self, from: Data(TestFixtures.movieDetailsResponse.utf8))
+        }
+
+        @Test("director picks only Director crew members")
+        func directorPicksDirectorJob() throws {
+            let details = try decodeDetails()
+            #expect(details.director == "Edward Zwick")
+        }
+
+        @Test("Cast thumbnails compose w185 profile URLs; null paths stay nil")
+        func castProfileURLs() throws {
+            let details = try decodeDetails()
+            #expect(details.topCast[0].profileURL?.absoluteString == "https://image.tmdb.org/t/p/w185/tomCruise.jpg")
+            #expect(details.topCast[1].profileURL == nil)
+        }
+
+        @Test("Details backdrop composes a w780 URL")
+        func detailsBackdropURL() throws {
+            let details = try decodeDetails()
+            #expect(details.backdropURL?.absoluteString == "https://image.tmdb.org/t/p/w780/detailBackdrop.jpg")
+        }
     }
 
     @Suite("View model defaults", .tags(.viewModel))
@@ -77,6 +159,49 @@ struct SanityTests {
             #expect(viewModel.state == .idle)
             #expect(viewModel.movies.isEmpty)
             #expect(viewModel.favoriteMovies.isEmpty)
+            #expect(viewModel.searchState == .idle)
+            #expect(viewModel.searchResults.isEmpty)
+            #expect(viewModel.isOnline)
+        }
+    }
+
+    @Suite("Search gating", .tags(.viewModel))
+    @MainActor
+    struct SearchGating {
+        @Test("canSearch requires a non-blank query")
+        func requiresNonBlankQuery() {
+            let viewModel = makeViewModel()
+
+            #expect(!viewModel.canSearch)
+            viewModel.searchQuery = "   "
+            #expect(!viewModel.canSearch)
+            viewModel.searchQuery = "Jack Reacher"
+            #expect(viewModel.canSearch)
+        }
+
+        @Test("search with a blank query is a no-op")
+        func blankQueryIsNoOp() async {
+            let viewModel = makeViewModel()
+            viewModel.searchQuery = "   "
+
+            await viewModel.search()
+
+            #expect(viewModel.searchState == .idle)
+            #expect(viewModel.searchResults.isEmpty)
+        }
+
+        @Test("clearSearch resets query, results, and state")
+        func clearSearchResets() async {
+            let viewModel = makeViewModel()
+            viewModel.searchQuery = "Matrix"
+            await viewModel.search()
+            #expect(viewModel.searchState == .results)
+
+            viewModel.clearSearch()
+
+            #expect(viewModel.searchQuery.isEmpty)
+            #expect(viewModel.searchResults.isEmpty)
+            #expect(viewModel.searchState == .idle)
         }
     }
 }

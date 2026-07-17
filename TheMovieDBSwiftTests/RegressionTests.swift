@@ -53,6 +53,72 @@ struct RegressionTests {
             #expect(pussInBoots.title == "Puss in Boots: The Last Wish")
         }
 
+        // /search/multi mixes in person entries (and may add new media types);
+        // they must be skipped, never fail the whole response.
+        @Test("Person and unknown media types are skipped, not fatal")
+        func personEntriesSkipped() throws {
+            let mixed = try JSONDecoder().decode(
+                MultiSearchResponse.self,
+                from: Data(TestFixtures.multiSearchResponse.utf8)
+            )
+            #expect(mixed.results.count == 2)
+
+            let peopleOnly = try JSONDecoder().decode(
+                MultiSearchResponse.self,
+                from: Data(TestFixtures.multiSearchOnlyPeople.utf8)
+            )
+            #expect(peopleOnly.results.isEmpty)
+        }
+
+        // TV shows use first_air_date with the same empty-string convention
+        // as movie release dates.
+        @Test("A TV show with an empty first_air_date decodes with nil date")
+        func tvShowEmptyAirDate() throws {
+            let json = TestFixtures.tvShowResult.replacingOccurrences(of: "2022-02-03", with: "")
+            let show = try JSONDecoder().decode(TVShow.self, from: Data(json.utf8))
+            #expect(show.firstAirDate == nil)
+        }
+
+        // Sparsely catalogued titles have no credited director and an empty
+        // cast; the details screen must render, not crash or fail decoding.
+        @Test("Details without a director decode with director == nil")
+        func detailsWithoutDirector() throws {
+            let details = try JSONDecoder().decode(
+                MovieDetails.self,
+                from: Data(TestFixtures.movieDetailsNoDirector.utf8)
+            )
+
+            #expect(details.director == nil)
+            #expect(details.topCast.isEmpty)
+            #expect(details.backdropURL == nil)
+        }
+
+        // TV counterpart: no creators, no season counts, empty cast.
+        @Test("TV details without creators decode with creators == nil")
+        func tvDetailsWithoutCreators() throws {
+            let details = try JSONDecoder().decode(
+                TVShowDetails.self,
+                from: Data(TestFixtures.tvShowDetailsNoCreators.utf8)
+            )
+
+            #expect(details.creators == nil)
+            #expect(details.seasonsSummary == nil)
+            #expect(details.topCast.isEmpty)
+            #expect(details.backdropURL == nil)
+        }
+
+        @Test("TV shows with null image paths decode with nil URLs")
+        func tvNullImagePaths() throws {
+            let show = try JSONDecoder().decode(
+                TVShow.self,
+                from: Data(TestFixtures.tvShowMissingOptionals.utf8)
+            )
+
+            #expect(show.posterURL == nil)
+            #expect(show.backdropURL == nil)
+            #expect(show.firstAirDate == nil)
+        }
+
         // Field-for-field verification of named movies from the captured
         // response. movie3 pins integer vote_average ("vote_average": 8);
         // movie4 pins non-Latin titles and language codes.
@@ -110,6 +176,19 @@ struct RegressionTests {
             } catch {
                 Issue.record("expected NetworkError, got \(error)")
             }
+        }
+
+        // URLQueryItem values with spaces must reach TMDB percent-encoded,
+        // not raw — a raw space silently truncates the query server-side.
+        @Test("Search queries with spaces are percent-encoded in the URL")
+        func searchQueryPercentEncoding() throws {
+            let endpoint = Endpoint(
+                path: "search/movie",
+                queryItems: [URLQueryItem(name: "query", value: "Jack Reacher")]
+            )
+            let request = try endpoint.urlRequest(baseURL: URL(string: "https://api.example.com/3")!)
+
+            #expect(request.url?.absoluteString == "https://api.example.com/3/search/movie?query=Jack%20Reacher")
         }
 
         @Test("MovieClient propagates service errors unchanged")
@@ -212,6 +291,137 @@ struct RegressionTests {
             viewModel.toggleFavorite(movie)
             #expect(!viewModel.isFavorite(movie))
             #expect(viewModel.favoriteMovies.isEmpty)
+        }
+
+        @Test("A search with no matches reaches .noResults carrying the query")
+        func searchNoResults() async {
+            let viewModel = makeViewModel { endpoint in
+                endpoint.path == "search/multi"
+                    ? Data(TestFixtures.emptySearchResponse.utf8)
+                    : TestFixtures.discoverResponseData
+            }
+            viewModel.searchQuery = "zzzz no such movie"
+
+            await viewModel.search()
+
+            #expect(viewModel.searchState == .noResults(query: "zzzz no such movie"))
+            #expect(viewModel.searchResults.isEmpty)
+        }
+
+        @Test("A failed search reaches .failed and leaves the popular list untouched")
+        func searchFailureKeepsPopularList() async {
+            let viewModel = makeViewModel { endpoint in
+                if endpoint.path == "search/multi" {
+                    throw NetworkError.httpError(statusCode: 500)
+                }
+                return TestFixtures.discoverResponseData
+            }
+            await viewModel.loadMovies()
+            viewModel.searchQuery = "Matrix"
+
+            await viewModel.search()
+
+            guard case .failed = viewModel.searchState else {
+                Issue.record("expected .failed, got \(viewModel.searchState)")
+                return
+            }
+            #expect(viewModel.state == .loaded)
+            #expect(viewModel.movies.count == 2)
+        }
+
+        // Requirement: with no network, the search button must be disabled
+        // and a search attempt must be a no-op.
+        @Test("Going offline disables search; coming back online re-enables it")
+        func offlineDisablesSearch() async {
+            let viewModel = makeViewModel()
+            viewModel.searchQuery = "Matrix"
+            #expect(viewModel.canSearch)
+
+            viewModel.updateConnectivity(isOnline: false)
+            #expect(!viewModel.canSearch)
+
+            await viewModel.search()
+            #expect(viewModel.searchState == .idle)
+
+            viewModel.updateConnectivity(isOnline: true)
+            #expect(viewModel.canSearch)
+        }
+
+        @Test("A failed details fetch returns .failed and leaves the list untouched")
+        func detailsFailureKeepsList() async {
+            let viewModel = makeViewModel { endpoint in
+                if endpoint.path.hasPrefix("movie/") {
+                    throw NetworkError.httpError(statusCode: 500)
+                }
+                return TestFixtures.discoverResponseData
+            }
+            await viewModel.loadMovies()
+
+            let state = await viewModel.fetchDetails(for: viewModel.movies[0])
+
+            guard case .failed(let message) = state else {
+                Issue.record("expected .failed, got \(state)")
+                return
+            }
+            #expect(!message.isEmpty)
+            #expect(viewModel.state == .loaded)
+            #expect(viewModel.movies.count == 2)
+        }
+
+        // TMDB movie and TV ids are separate catalogs that can collide —
+        // Movie.sample and TVShow.sample deliberately share id 9999.
+        @Test("Favoriting a movie never favorites a TV show with the same id")
+        func favoriteIDsDoNotCollideAcrossCatalogs() {
+            let viewModel = makeViewModel()
+            let movieItem = MediaItem.movie(.sample)
+            let tvItem = MediaItem.tvShow(.sample)
+
+            viewModel.toggleFavorite(movieItem)
+
+            #expect(viewModel.isFavorite(movieItem))
+            #expect(!viewModel.isFavorite(tvItem))
+
+            viewModel.toggleFavorite(tvItem)
+            viewModel.toggleFavorite(movieItem)
+
+            #expect(!viewModel.isFavorite(movieItem))
+            #expect(viewModel.isFavorite(tvItem))
+        }
+
+        // Favorites stored before TV support were raw movie ids under the
+        // old key; they must migrate to namespaced keys, not be lost.
+        @Test("Legacy movie-only favorites migrate to namespaced keys")
+        func legacyFavoritesMigrate() {
+            let defaults = makeIsolatedDefaults()
+            defaults.set([9999, 603], forKey: "favoriteMovieIDs")
+
+            let viewModel = makeViewModel(defaults: defaults)
+
+            #expect(viewModel.isFavorite(Movie.sample))
+            #expect(viewModel.favoriteIDs == ["movie-9999", "movie-603"])
+            #expect(defaults.object(forKey: "favoriteMovieIDs") == nil)
+            #expect(defaults.array(forKey: "favoriteMediaIDs") != nil)
+        }
+
+        @Test("A failed TV details fetch returns .failed and leaves the list untouched")
+        func tvDetailsFailureKeepsList() async {
+            let viewModel = makeViewModel { endpoint in
+                if endpoint.path.hasPrefix("tv/") {
+                    throw NetworkError.httpError(statusCode: 500)
+                }
+                return TestFixtures.discoverResponseData
+            }
+            await viewModel.loadMovies()
+
+            let state = await viewModel.fetchDetails(for: TVShow.sample)
+
+            guard case .failed(let message) = state else {
+                Issue.record("expected .failed, got \(state)")
+                return
+            }
+            #expect(!message.isEmpty)
+            #expect(viewModel.state == .loaded)
+            #expect(viewModel.movies.count == 2)
         }
 
         @Test("Favorites persist across view model instances")

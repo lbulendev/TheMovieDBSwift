@@ -10,10 +10,20 @@
 import Foundation
 
 extension MovieClient {
-    /// Serves a canned discover response so previews render the real UI —
-    /// including live poster images — without a TMDB token or network stack.
+    /// Serves canned responses so previews render the real UI — including
+    /// live poster images — without a TMDB token or network stack.
     static var preview: MovieClient {
-        .test { _ in PreviewData.discoverResponseData }
+        .test { endpoint in
+            if endpoint.path.hasPrefix("movie/") {
+                PreviewData.movieDetailsData
+            } else if endpoint.path.hasPrefix("tv/") {
+                PreviewData.tvShowDetailsData
+            } else if endpoint.path == "search/multi" {
+                PreviewData.multiSearchData
+            } else {
+                PreviewData.discoverResponseData
+            }
+        }
     }
 }
 
@@ -117,6 +127,107 @@ enum PreviewData {
 
     static var discoverResponseData: Data {
         Data(discoverResponse.utf8)
+    }
+
+    /// A details-with-credits response served for any movie/{id} request.
+    static let movieDetails = #"""
+    {
+      "id": 640146,
+      "title": "Ant-Man and the Wasp: Quantumania",
+      "backdrop_path": "/8YFL5QQVPy3AgrEQxNYVSgiPEbe.jpg",
+      "credits": {
+        "cast": [
+          { "credit_id": "preview-cast-1", "name": "Paul Rudd", "character": "Scott Lang", "profile_path": null },
+          { "credit_id": "preview-cast-2", "name": "Evangeline Lilly", "character": "Hope van Dyne", "profile_path": null },
+          { "credit_id": "preview-cast-3", "name": "Michael Douglas", "character": "Hank Pym", "profile_path": null },
+          { "credit_id": "preview-cast-4", "name": "Michelle Pfeiffer", "character": "Janet van Dyne", "profile_path": null }
+        ],
+        "crew": [
+          { "name": "Peyton Reed", "job": "Director" },
+          { "name": "Kevin Feige", "job": "Producer" }
+        ]
+      }
+    }
+    """#
+
+    static var movieDetailsData: Data {
+        Data(movieDetails.utf8)
+    }
+
+    /// A mixed /search/multi response: one movie, one series, one person
+    /// (the person is skipped by the lossy decoder).
+    static let multiSearch = #"""
+    {
+      "page": 1,
+      "results": [
+        {
+          "media_type": "movie",
+          "adult": false,
+          "backdrop_path": "/8YFL5QQVPy3AgrEQxNYVSgiPEbe.jpg",
+          "id": 640146,
+          "original_language": "en",
+          "original_title": "Ant-Man and the Wasp: Quantumania",
+          "overview": "Super-Hero partners find themselves exploring the Quantum Realm.",
+          "popularity": 9272.643,
+          "poster_path": "/ngl2FKBlU4fhbdsrtdom9LVLBXw.jpg",
+          "release_date": "2023-02-15",
+          "title": "Ant-Man and the Wasp: Quantumania",
+          "video": false,
+          "vote_average": 6.5,
+          "vote_count": 1856
+        },
+        {
+          "media_type": "tv",
+          "backdrop_path": "/9IbyPJeDCn8dcJwR1cnGl5m7KWi.jpg",
+          "id": 108978,
+          "name": "Reacher",
+          "original_language": "en",
+          "original_name": "Reacher",
+          "overview": "Jack Reacher, a veteran military police investigator, drifts through the heartland of America.",
+          "popularity": 1500.5,
+          "poster_path": "/jFuH0md41x5mB4qj5344mSmtHrO.jpg",
+          "first_air_date": "2022-02-03",
+          "vote_average": 8.1,
+          "vote_count": 1400
+        },
+        {
+          "media_type": "person",
+          "id": 500,
+          "name": "Sample Person"
+        }
+      ],
+      "total_pages": 1,
+      "total_results": 3
+    }
+    """#
+
+    static var multiSearchData: Data {
+        Data(multiSearch.utf8)
+    }
+
+    /// A series details-with-credits response served for any tv/{id} request.
+    static let tvShowDetails = #"""
+    {
+      "id": 108978,
+      "name": "Reacher",
+      "backdrop_path": "/9IbyPJeDCn8dcJwR1cnGl5m7KWi.jpg",
+      "number_of_seasons": 3,
+      "number_of_episodes": 24,
+      "created_by": [
+        { "name": "Nick Santora" }
+      ],
+      "credits": {
+        "cast": [
+          { "credit_id": "preview-tv-cast-1", "name": "Alan Ritchson", "character": "Jack Reacher", "profile_path": null },
+          { "credit_id": "preview-tv-cast-2", "name": "Maria Sten", "character": "Frances Neagley", "profile_path": null }
+        ],
+        "crew": []
+      }
+    }
+    """#
+
+    static var tvShowDetailsData: Data {
+        Data(tvShowDetails.utf8)
     }
 }
 #endif

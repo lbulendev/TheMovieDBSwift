@@ -29,6 +29,18 @@ struct SmokeTests {
             #expect(movie.voteCount == 25000)
         }
 
+        @Test("A typical TV series decodes with all fields")
+        func decodesTVShow() throws {
+            let show = try JSONDecoder().decode(TVShow.self, from: Data(TestFixtures.tvShowResult.utf8))
+
+            #expect(show.id == 108978)
+            #expect(show.name == "Reacher")
+            #expect(show.originalName == "Reacher")
+            #expect(show.firstAirDate == (try Date("2022-02-03", strategy: Movie.releaseDateStrategy)))
+            #expect(show.voteAverage == 8.1)
+            #expect(show.voteCount == 1400)
+        }
+
         @Test("The discover envelope decodes")
         func decodesDiscoverEnvelope() throws {
             let response = try JSONDecoder().decode(MovieResponse.self, from: TestFixtures.discoverResponseData)
@@ -90,6 +102,71 @@ struct SmokeTests {
             #expect(movies.count == 20)
             #expect(movies.first?.id == 640146)
         }
+
+        @Test("MovieClient requests search with the typed query and auth")
+        func clientSearchesMovies() async throws {
+            let client = MovieClient.test(bearerToken: "abc123") { endpoint in
+                #expect(endpoint.path == "search/movie")
+                #expect(endpoint.queryItems.contains(URLQueryItem(name: "query", value: "Jack Reacher")))
+                #expect(endpoint.headers["Authorization"] == "Bearer abc123")
+                #expect(endpoint.headers["accept"] == "application/json")
+                return MockData.discoverResponseData
+            }
+
+            let movies = try await client.searchMovies(query: "Jack Reacher")
+            #expect(movies.count == 20)
+        }
+
+        @Test("MovieClient multi-search returns movies and TV shows together")
+        func clientSearchesAllMedia() async throws {
+            let client = MovieClient.test(bearerToken: "abc123") { endpoint in
+                #expect(endpoint.path == "search/multi")
+                #expect(endpoint.queryItems.contains(URLQueryItem(name: "query", value: "Jack Reacher")))
+                #expect(endpoint.headers["Authorization"] == "Bearer abc123")
+                return Data(TestFixtures.multiSearchResponse.utf8)
+            }
+
+            let items = try await client.searchAll(query: "Jack Reacher")
+
+            #expect(items.count == 2)
+            guard case .movie(let movie) = items[0], case .tvShow(let show) = items[1] else {
+                Issue.record("expected [movie, tvShow], got \(items)")
+                return
+            }
+            #expect(movie.title == "Jack Reacher: Never Go Back")
+            #expect(show.name == "Reacher")
+        }
+
+        @Test("MovieClient requests TV details with credits appended")
+        func clientFetchesTVShowDetails() async throws {
+            let client = MovieClient.test(bearerToken: "abc123") { endpoint in
+                #expect(endpoint.path == "tv/108978")
+                #expect(endpoint.queryItems.contains(URLQueryItem(name: "append_to_response", value: "credits")))
+                return Data(TestFixtures.tvShowDetailsResponse.utf8)
+            }
+
+            let details = try await client.tvShowDetails(id: 108978)
+
+            #expect(details.name == "Reacher")
+            #expect(details.numberOfSeasons == 3)
+            #expect(details.creators == "Nick Santora")
+            #expect(details.topCast.first?.name == "Alan Ritchson")
+        }
+
+        @Test("MovieClient requests details with credits appended")
+        func clientFetchesMovieDetails() async throws {
+            let client = MovieClient.test(bearerToken: "abc123") { endpoint in
+                #expect(endpoint.path == "movie/343611")
+                #expect(endpoint.queryItems.contains(URLQueryItem(name: "append_to_response", value: "credits")))
+                #expect(endpoint.headers["Authorization"] == "Bearer abc123")
+                return Data(TestFixtures.movieDetailsResponse.utf8)
+            }
+
+            let details = try await client.movieDetails(id: 343611)
+            #expect(details.title == "Jack Reacher: Never Go Back")
+            #expect(details.director == "Edward Zwick")
+            #expect(details.topCast.count == 2)
+        }
     }
 
     @Suite("View Model", .tags(.viewModel))
@@ -104,6 +181,55 @@ struct SmokeTests {
             #expect(viewModel.state == .loaded)
             #expect(viewModel.movies.count == 2)
             #expect(viewModel.movies.first?.title == "The Matrix")
+        }
+
+        @Test("search reaches .results with mixed movie and TV items")
+        func searchSucceeds() async {
+            let viewModel = makeViewModel()
+            viewModel.searchQuery = "Jack Reacher"
+
+            await viewModel.search()
+
+            #expect(viewModel.searchState == .results)
+            #expect(viewModel.searchResults.count == 2)
+            #expect(viewModel.searchResults.map(\.mediaTypeLabel) == ["Movie", "TV"])
+        }
+
+        @Test("fetchDetails returns .loaded with director and cast")
+        func fetchDetailsSucceeds() async {
+            let viewModel = makeViewModel { endpoint in
+                endpoint.path.hasPrefix("movie/")
+                    ? Data(TestFixtures.movieDetailsResponse.utf8)
+                    : TestFixtures.discoverResponseData
+            }
+
+            let state = await viewModel.fetchDetails(for: Movie.sample)
+
+            guard case .loaded(let details) = state else {
+                Issue.record("expected .loaded, got \(state)")
+                return
+            }
+            #expect(details.director == "Edward Zwick")
+            #expect(details.topCast.first?.name == "Tom Cruise")
+        }
+
+        @Test("fetchDetails for a TV show returns .loaded with creators and cast")
+        func fetchTVDetailsSucceeds() async {
+            let viewModel = makeViewModel { endpoint in
+                endpoint.path.hasPrefix("tv/")
+                    ? Data(TestFixtures.tvShowDetailsResponse.utf8)
+                    : TestFixtures.discoverResponseData
+            }
+
+            let state = await viewModel.fetchDetails(for: TVShow.sample)
+
+            guard case .loaded(let details) = state else {
+                Issue.record("expected .loaded, got \(state)")
+                return
+            }
+            #expect(details.creators == "Nick Santora")
+            #expect(details.numberOfSeasons == 3)
+            #expect(details.topCast.first?.name == "Alan Ritchson")
         }
     }
 }

@@ -5,7 +5,9 @@ A small iOS app that browses popular movies from [The Movie Database (TMDB)](htt
 ## Features
 
 - Popular-movies list with posters, release dates, and ratings
-- Movie detail screen with backdrop art, stats, and overview
+- Title search against TMDB's `/search/multi` endpoint, returning movies **and** TV series in one ranked list (person results are skipped by a lossy decoder), with a no-results state and a search button that disables while the device is offline (`NWPathMonitor`)
+- TV series detail screen with seasons/episodes counts, creators, and cast, from `/tv/{id}?append_to_response=credits`; favorites are namespaced (`movie-603` vs `tv-603`) because TMDB's movie and TV catalogs have colliding ids, with one-time migration of previously saved favorites
+- Movie detail screen with backdrop art, stats, and overview, plus director and a cast thumbnail rail fetched on demand from `/movie/{id}?append_to_response=credits`
 - Favorites, persisted locally and shown in their own tab
 - Pull-to-refresh, loading/error states with retry; a failed refresh keeps the loaded list and shows a transient error banner instead of blanking the screen
 - Dark mode and Dynamic Type support (semantic colors/fonts, `@ScaledMetric` artwork, dedicated previews)
