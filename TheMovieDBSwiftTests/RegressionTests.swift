@@ -136,6 +136,91 @@ struct RegressionTests {
         }
     }
 
+    @Suite("Natural language", .tags(.networking))
+    struct NaturalLanguage {
+        private let parser = QueryParser()
+
+        // Years inside titles must never become filters ("Blade Runner 2049").
+        @Test("Bare years are not treated as release-year filters")
+        func bareYearIgnored() {
+            #expect(parser.parse("Blade Runner 2049") == .keyword("Blade Runner 2049"))
+
+            guard case .discover(let filters) = parser.parse("best movies 2049") else {
+                Issue.record("expected .discover for 'best movies 2049'")
+                return
+            }
+            #expect(filters.releaseYear == nil)
+        }
+
+        @Test("Contextual years become release-year filters")
+        func contextualYear() {
+            guard case .discover(let filters) = parser.parse("action movies from 2023") else {
+                Issue.record("expected .discover")
+                return
+            }
+            #expect(filters.releaseYear == 2023)
+            #expect(filters.genreIDs == [28])
+        }
+
+        struct DecadeCase: Sendable, CustomTestStringConvertible {
+            let query: String
+            let range: ClosedRange<Int>
+            var testDescription: String { query }
+        }
+
+        @Test("Decades infer the right century", arguments: [
+            DecadeCase(query: "80s movies", range: 1980...1989),
+            DecadeCase(query: "20s movies", range: 2020...2029),
+            DecadeCase(query: "1990s films", range: 1990...1999),
+            DecadeCase(query: "30s movies", range: 1930...1939),
+        ])
+        func decadeInference(testCase: DecadeCase) {
+            guard case .discover(let filters) = parser.parse(testCase.query) else {
+                Issue.record("expected .discover for \(testCase.query)")
+                return
+            }
+            #expect(filters.yearRange == testCase.range)
+        }
+
+        @Test("Overlapping genre words dedupe to one id")
+        func genreDedupe() {
+            guard case .discover(let filters) = parser.parse("science fiction sci-fi movies") else {
+                Issue.record("expected .discover")
+                return
+            }
+            #expect(filters.genreIDs == [878])
+        }
+
+        @Test("Explicit rating thresholds reach the discover request with a vote floor")
+        func ratingThreshold() async throws {
+            let client = MovieClient.test { endpoint in
+                #expect(endpoint.path == "discover/movie")
+                #expect(endpoint.queryItems.contains(URLQueryItem(name: "vote_average.gte", value: "8")))
+                #expect(endpoint.queryItems.contains(URLQueryItem(name: "vote_count.gte", value: "100")))
+                return TestFixtures.discoverResponseData
+            }
+
+            _ = try await MediaSearchService(client: client).search(query: "movies rated above 8")
+        }
+
+        @Test("'best' queries sort by rating with a quality floor")
+        func bestSortsByRating() {
+            guard case .discover(let filters) = parser.parse("best action movies") else {
+                Issue.record("expected .discover")
+                return
+            }
+            #expect(filters.minRating == 7.0)
+            #expect(filters.sortBy == "vote_average.desc")
+        }
+
+        // /discover/movie can't serve TV browse queries; they fall back to
+        // text search, which finds series by name.
+        @Test("TV browse queries fall back to keyword search")
+        func tvBrowseFallsBack() {
+            #expect(parser.parse("90s tv shows") == .keyword("90s tv shows"))
+        }
+    }
+
     @Suite("Networking", .tags(.networking))
     struct Networking {
         @Test("Non-2xx statuses surface as NetworkError.httpError",

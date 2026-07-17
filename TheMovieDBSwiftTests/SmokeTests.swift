@@ -153,6 +153,34 @@ struct SmokeTests {
             #expect(details.topCast.first?.name == "Alan Ritchson")
         }
 
+        @Test("Natural-language browse queries route to filtered discovery")
+        func browseQueryRoutesToDiscover() async throws {
+            let client = MovieClient.test { endpoint in
+                #expect(endpoint.path == "discover/movie")
+                #expect(endpoint.queryItems.contains(URLQueryItem(name: "with_genres", value: "28")))
+                #expect(endpoint.queryItems.contains(URLQueryItem(name: "primary_release_date.gte", value: "1990-01-01")))
+                #expect(endpoint.queryItems.contains(URLQueryItem(name: "primary_release_date.lte", value: "1999-12-31")))
+                return TestFixtures.discoverResponseData
+            }
+
+            let items = try await MediaSearchService(client: client).search(query: "90s action movies")
+
+            #expect(items.count == 2)
+            #expect(items.allSatisfy { $0.mediaTypeLabel == "Movie" })
+        }
+
+        @Test("Title queries route to multi search")
+        func titleQueryRoutesToMultiSearch() async throws {
+            let client = MovieClient.test { endpoint in
+                #expect(endpoint.path == "search/multi")
+                return Data(TestFixtures.multiSearchResponse.utf8)
+            }
+
+            let items = try await MediaSearchService(client: client).search(query: "Jack Reacher")
+
+            #expect(items.count == 2)
+        }
+
         @Test("MovieClient requests details with credits appended")
         func clientFetchesMovieDetails() async throws {
             let client = MovieClient.test(bearerToken: "abc123") { endpoint in
@@ -193,6 +221,18 @@ struct SmokeTests {
             #expect(viewModel.searchState == .results)
             #expect(viewModel.searchResults.count == 2)
             #expect(viewModel.searchResults.map(\.mediaTypeLabel) == ["Movie", "TV"])
+        }
+
+        @Test("A natural-language browse query reaches .results with movies")
+        func nlSearchSucceeds() async {
+            let viewModel = makeViewModel()
+            viewModel.searchQuery = "90s action movies"
+
+            await viewModel.search()
+
+            #expect(viewModel.searchState == .results)
+            #expect(!viewModel.searchResults.isEmpty)
+            #expect(viewModel.searchResults.allSatisfy { $0.mediaTypeLabel == "Movie" })
         }
 
         @Test("fetchDetails returns .loaded with director and cast")

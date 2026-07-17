@@ -149,6 +149,60 @@ struct SanityTests {
         }
     }
 
+    @Suite("Natural language parsing", .tags(.networking))
+    struct NaturalLanguageParsing {
+        private let parser = QueryParser()
+
+        @Test("Plain titles pass through as keyword searches, trimmed")
+        func titlePassthrough() {
+            #expect(parser.parse("  Jack Reacher  ") == .keyword("Jack Reacher"))
+        }
+
+        @Test("Genre words without a browse signal stay title searches")
+        func genreWordInTitle() {
+            #expect(parser.parse("Last Action Hero") == .keyword("Last Action Hero"))
+        }
+
+        @Test("Browse queries with genre and decade become discover plans")
+        func browsePlan() {
+            var expected = DiscoverFilters()
+            expected.genreIDs = [28]
+            expected.yearRange = 1990...1999
+            #expect(parser.parse("90s action movies") == .discover(expected))
+        }
+    }
+
+    @Suite("App intent entities", .tags(.viewModel))
+    struct AppIntentEntities {
+        @Test("A movie item maps to an entity with a namespaced id")
+        func movieEntity() {
+            let entity = MediaEntity(item: .movie(.sample))
+
+            #expect(entity.id == "movie-9999")
+            #expect(entity.title == "Sample Movie")
+            #expect(entity.mediaType == "Movie")
+            #expect(entity.year == 2024)
+            #expect(entity.rating == 7.5)
+        }
+
+        @Test("A TV item maps to an entity with a namespaced id")
+        func tvEntity() {
+            let entity = MediaEntity(item: .tvShow(.sample))
+
+            #expect(entity.id == "tv-9999")
+            #expect(entity.title == "Sample Series")
+            #expect(entity.mediaType == "TV")
+            #expect(entity.year == 2022)
+        }
+
+        @Test("Entity ids resolve back to catalog and numeric id")
+        func entityIDParsing() {
+            #expect(MediaEntityQuery.numericID(from: "movie-603", prefix: "movie-") == 603)
+            #expect(MediaEntityQuery.numericID(from: "tv-603", prefix: "movie-") == nil)
+            #expect(MediaEntityQuery.numericID(from: "movie-abc", prefix: "movie-") == nil)
+        }
+    }
+
     @Suite("View model defaults", .tags(.viewModel))
     @MainActor
     struct ViewModelDefaults {
