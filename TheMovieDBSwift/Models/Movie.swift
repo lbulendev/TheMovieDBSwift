@@ -65,6 +65,34 @@ extension Movie {
         format: "\(year: .defaultDigits)-\(month: .twoDigits)-\(day: .twoDigits)",
         timeZone: .gmt
     )
+
+    /// Formats a date back to TMDB's "yyyy-MM-dd" wire format (GMT, matching
+    /// releaseDateStrategy) so persisted snapshots decode with the same
+    /// init(from:) that reads network responses.
+    static func wireDateString(_ date: Date) -> String {
+        date.formatted(.iso8601.year().month().day().dateSeparator(.dash))
+    }
+}
+
+// Persisted favorite snapshots re-use the wire format, so encoding must
+// mirror init(from:) exactly — including dates as "yyyy-MM-dd" strings.
+extension Movie: Encodable {
+    func encode(to encoder: any Encoder) throws {
+        var container = encoder.container(keyedBy: CodingKeys.self)
+        try container.encode(id, forKey: .id)
+        try container.encode(title, forKey: .title)
+        try container.encodeIfPresent(posterPath, forKey: .posterPath)
+        try container.encodeIfPresent(backdropPath, forKey: .backdropPath)
+        try container.encodeIfPresent(releaseDate.map(Movie.wireDateString), forKey: .releaseDate)
+        try container.encode(adult, forKey: .adult)
+        try container.encode(originalLanguage, forKey: .originalLanguage)
+        try container.encode(originalTitle, forKey: .originalTitle)
+        try container.encode(overview, forKey: .overview)
+        try container.encode(popularity, forKey: .popularity)
+        try container.encode(video, forKey: .video)
+        try container.encode(voteAverage, forKey: .voteAverage)
+        try container.encode(voteCount, forKey: .voteCount)
+    }
 }
 
 /// Composes full TMDB image URLs from the relative paths the API returns.

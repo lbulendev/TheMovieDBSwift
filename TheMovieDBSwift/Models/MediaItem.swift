@@ -47,6 +47,22 @@ enum MediaItem: Decodable, Identifiable, Hashable, Sendable {
     }
 }
 
+// Favorite snapshots persist as the same tagged wire shape init(from:)
+// reads, so one coding path serves both the network and local storage.
+extension MediaItem: Encodable {
+    func encode(to encoder: any Encoder) throws {
+        var container = encoder.container(keyedBy: TypeKeys.self)
+        switch self {
+        case .movie(let movie):
+            try container.encode("movie", forKey: .mediaType)
+            try movie.encode(to: encoder)
+        case .tvShow(let show):
+            try container.encode("tv", forKey: .mediaType)
+            try show.encode(to: encoder)
+        }
+    }
+}
+
 extension MediaItem {
     var displayTitle: String {
         switch self {

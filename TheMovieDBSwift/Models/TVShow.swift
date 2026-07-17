@@ -66,6 +66,25 @@ extension TVShow {
     }
 }
 
+// Persisted favorite snapshots re-use the wire format, so encoding must
+// mirror init(from:) exactly — including dates as "yyyy-MM-dd" strings.
+extension TVShow: Encodable {
+    func encode(to encoder: any Encoder) throws {
+        var container = encoder.container(keyedBy: CodingKeys.self)
+        try container.encode(id, forKey: .id)
+        try container.encode(name, forKey: .name)
+        try container.encodeIfPresent(posterPath, forKey: .posterPath)
+        try container.encodeIfPresent(backdropPath, forKey: .backdropPath)
+        try container.encodeIfPresent(firstAirDate.map(Movie.wireDateString), forKey: .firstAirDate)
+        try container.encode(originalLanguage, forKey: .originalLanguage)
+        try container.encode(originalName, forKey: .originalName)
+        try container.encode(overview, forKey: .overview)
+        try container.encode(popularity, forKey: .popularity)
+        try container.encode(voteAverage, forKey: .voteAverage)
+        try container.encode(voteCount, forKey: .voteCount)
+    }
+}
+
 #if DEBUG
 extension TVShow {
     // Deliberately shares Movie.sample's numeric id (9999) so tests can
