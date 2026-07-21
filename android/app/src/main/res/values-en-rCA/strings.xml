@@ -1,0 +1,37 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Placeholder localization: values copied from the default English strings, pending real translation. -->
+<resources>
+    <string name="app_name">TheMovieDBKotlin</string>
+    <string name="movies_tab">Movies</string>
+    <string name="favorites_title">Favourites</string>
+    <string name="popular_movies_title">Popular Movies</string>
+    <string name="search_title">Search</string>
+    <string name="search_placeholder">Search movies</string>
+    <string name="clear_search">Clear search</string>
+    <string name="search_button">Search</string>
+    <string name="searching">Searching…</string>
+    <string name="loading_movies">Loading movies…</string>
+    <string name="no_results_title">No Results Found</string>
+    <string name="no_results_message">No results found in search for “%1$s”.</string>
+    <string name="back_to_popular">Back to Popular Movies</string>
+    <string name="new_search">New Search</string>
+    <string name="search_failed_title">Search returned no results</string>
+    <string name="try_again">Try Again</string>
+    <string name="load_failed_title">Couldn\'t Load Movies</string>
+    <string name="retry">Retry</string>
+    <string name="no_favorites_title">No Favourites Yet</string>
+    <string name="no_favorites_message">Tap “Add to Favourites” on a movie or show to see it here.</string>
+    <string name="favorite">Favourite</string>
+    <string name="back">Back</string>
+    <string name="overview">Overview</string>
+    <string name="no_overview">No overview available.</string>
+    <string name="loading_credits">Loading credits…</string>
+    <string name="director">Director</string>
+    <string name="created_by">Created By</string>
+    <string name="cast">Cast</string>
+    <string name="add_to_favorites">Add to Favourites</string>
+    <string name="remove_from_favorites">Remove from Favourites</string>
+    <string name="error_offline">No network connection.</string>
+    <string name="error_server">Server error. Please try again.</string>
+    <string name="error_generic">Something went wrong. Please try again.</string>
+</resources>

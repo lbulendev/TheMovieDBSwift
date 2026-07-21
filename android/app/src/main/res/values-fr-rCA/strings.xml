@@ -1,0 +1,37 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Placeholder localization: values copied from the default English strings, pending real translation. -->
+<resources>
+    <string name="app_name">TheMovieDBKotlin</string>
+    <string name="movies_tab">Le cinéma</string>
+    <string name="favorites_title">Favorites</string>
+    <string name="popular_movies_title">Films populaires</string>
+    <string name="search_title">Recherche</string>
+    <string name="search_placeholder">Rechercher des films</string>
+    <string name="clear_search">Effacer la recherche</string>
+    <string name="search_button">Recherche</string>
+    <string name="searching">Recherche en cour</string>
+    <string name="loading_movies">Chargement des films en cours...</string>
+    <string name="no_results_title">Aucun résultat trouvé</string>
+    <string name="no_results_message">Aucun résultat trouvé pour “%1$s”.</string>
+    <string name="back_to_popular">Retour aux films populaires</string>
+    <string name="new_search">Film récemment retrouvé</string>
+    <string name="search_failed_title">Échec de la recherche</string>
+    <string name="try_again">Réessayez</string>
+    <string name="load_failed_title">Impossible de charger les films</string>
+    <string name="retry">Réessayer</string>
+    <string name="no_favorites_title">Aucun favori pour le moment</string>
+    <string name="no_favorites_message">Touchez “Ajouter aux favoris” sur un film ou une émission pour le voir ici.</string>
+    <string name="favorite">Mes coups de cœur</string>
+    <string name="back">Back</string>
+    <string name="overview">Aperçu</string>
+    <string name="no_overview">Aucun aperçu disponible.</string>
+    <string name="loading_credits">Chargement du générique...</string>
+    <string name="director">Réalisateur</string>
+    <string name="created_by">Créé par</string>
+    <string name="cast">Acteurs</string>
+    <string name="add_to_favorites">Ajouter aux favoris</string>
+    <string name="remove_from_favorites">Retirer des favoris</string>
+    <string name="error_offline">Aucune connexion réseau.</string>
+    <string name="error_server">Une erreur de serveur s\'est produite. Veuillez réessayer.</string>
+    <string name="error_generic">Un problème est survenu. Veuillez réessayer.</string>
+</resources>

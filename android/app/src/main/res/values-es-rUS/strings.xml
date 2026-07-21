@@ -1,0 +1,37 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Placeholder localization: values copied from the default English strings, pending real translation. -->
+<resources>
+    <string name="app_name">TheMovieDBKotlin</string>
+    <string name="movies_tab">Películas</string>
+    <string name="favorites_title">Favourites</string>
+    <string name="popular_movies_title">Películas <populares></populares></string>
+    <string name="search_title">Buscar</string>
+    <string name="search_placeholder">Buscar películas</string>
+    <string name="clear_search">Borrar búsqueda</string>
+    <string name="search_button">Buscar</string>
+    <string name="searching">Buscando...</string>
+    <string name="loading_movies">Cargando películas…</string>
+    <string name="no_results_title">No se encontraron resultados</string>
+    <string name="no_results_message">No se encontraron resultados para “%1$s”.</string>
+    <string name="back_to_popular">Volver a películas populares</string>
+    <string name="new_search">Nueva búsqueda</string>
+    <string name="search_failed_title">La búsqueda falló</string>
+    <string name="try_again">Inténtalo de nuevo</string>
+    <string name="load_failed_title">No se pudieron cargar las películas</string>
+    <string name="retry">Reintentar</string>
+    <string name="no_favorites_title">No hay favoritos aún</string>
+    <string name="no_favorites_message">Toca “Agregar a favoritos” en una película o serie para verlo aquí.</string>
+    <string name="favorite">Favoritos</string>
+    <string name="back">Back</string>
+    <string name="overview"> Resumen</string>
+    <string name="no_overview">No hay resumen disponible.</string>
+    <string name="loading_credits">Cargar créditos…</string>
+    <string name="director">Director</string>
+    <string name="created_by">Creado por</string>
+    <string name="cast">Elenco</string>
+    <string name="add_to_favorites">Agregar a favoritos</string>
+    <string name="remove_from_favorites">Quitar de favoritos</string>
+    <string name="error_offline">No hay conexión de red.</string>
+    <string name="error_server">Error del servidor. Por favor, inténtelo de nuevo.</string>
+    <string name="error_generic">Algo salió mal. Por favor, inténtalo de nuevo.</string>
+</resources>
