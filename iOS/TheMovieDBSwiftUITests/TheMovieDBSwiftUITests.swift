@@ -19,6 +19,29 @@ final class TheMovieDBSwiftUITests: XCTestCase {
     }
 
     @MainActor
+    func testTypingInSearchFieldStaysResponsive() throws {
+        let app = XCUIApplication()
+        app.launch()
+
+        let searchField = app.textFields["Search movies"]
+        XCTAssertTrue(searchField.waitForExistence(timeout: 10))
+        searchField.tap()
+        searchField.typeText("batman")
+
+        XCTAssertEqual(
+            searchField.value as? String, "batman",
+            "All typed characters should reach the search field"
+        )
+        // The UI must still respond after typing — prove it with a real
+        // interaction: clearing the search resets the field to its placeholder.
+        app.buttons["Clear search"].tap()
+        XCTAssertEqual(
+            searchField.value as? String, "Search movies",
+            "Clear button should empty the field, leaving the placeholder"
+        )
+    }
+
+    @MainActor
     func testLaunchReachesRootUI() throws {
         let app = XCUIApplication()
         app.launch()

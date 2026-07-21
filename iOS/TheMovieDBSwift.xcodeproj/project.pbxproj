@@ -43,7 +43,6 @@
 		A4C0DE02000000000000010D /* RegressionTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = A4C0DE02000000000000000D /* RegressionTests.swift */; };
 		A4E666AF1E74B948002FA978 /* Assets.xcassets in Resources */ = {isa = PBXBuildFile; fileRef = A4E666AE1E74B948002FA978 /* Assets.xcassets */; };
 		A4E666C81E74B948002FA978 /* TheMovieDBSwiftUITests.swift in Sources */ = {isa = PBXBuildFile; fileRef = A4E666C71E74B948002FA978 /* TheMovieDBSwiftUITests.swift */; };
-		BCD2030C300FC10D004CBB08 /* Secrets.xcconfig in Resources */ = {isa = PBXBuildFile; fileRef = BCD2030B300FC10D004CBB08 /* Secrets.xcconfig */; };
 /* End PBXBuildFile section */
 
 /* Begin PBXContainerItemProxy section */
@@ -65,6 +64,7 @@
 
 /* Begin PBXFileReference section */
 		A438E8C21F37BCA20078C5CA /* Movie.swift */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.swift; name = Movie.swift; path = Models/Movie.swift; sourceTree = "<group>"; };
+		A4C0DE010000000000000301 /* Secrets.xcconfig */ = {isa = PBXFileReference; lastKnownFileType = text.xcconfig; path = Secrets.xcconfig; sourceTree = "<group>"; };
 		A438E8CC1F37BCC60078C5CA /* Base */ = {isa = PBXFileReference; lastKnownFileType = file.storyboard; name = Base; path = Views/Base.lproj/LaunchScreen.storyboard; sourceTree = "<group>"; };
 		A4C0DE010000000000000001 /* TheMovieDBSwiftApp.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; name = TheMovieDBSwiftApp.swift; path = App/TheMovieDBSwiftApp.swift; sourceTree = "<group>"; };
 		A4C0DE010000000000000002 /* Endpoint.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; name = Endpoint.swift; path = Networking/Endpoint.swift; sourceTree = "<group>"; };
@@ -106,7 +106,6 @@
 		A4E666C31E74B948002FA978 /* TheMovieDBSwiftUITests.xctest */ = {isa = PBXFileReference; explicitFileType = wrapper.cfbundle; includeInIndex = 0; path = TheMovieDBSwiftUITests.xctest; sourceTree = BUILT_PRODUCTS_DIR; };
 		A4E666C71E74B948002FA978 /* TheMovieDBSwiftUITests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = TheMovieDBSwiftUITests.swift; sourceTree = "<group>"; };
 		A4E666C91E74B948002FA978 /* Info.plist */ = {isa = PBXFileReference; lastKnownFileType = text.plist.xml; path = Info.plist; sourceTree = "<group>"; };
-		BCD2030B300FC10D004CBB08 /* Secrets.xcconfig */ = {isa = PBXFileReference; lastKnownFileType = text.xcconfig; path = Secrets.xcconfig; sourceTree = "<group>"; };
 /* End PBXFileReference section */
 
 /* Begin PBXFrameworksBuildPhase section */
@@ -185,7 +184,7 @@
 		A4E666981E74B948002FA978 = {
 			isa = PBXGroup;
 			children = (
-				BCD2030B300FC10D004CBB08 /* Secrets.xcconfig */,
+				A4C0DE010000000000000301 /* Secrets.xcconfig */,
 				A4E666A31E74B948002FA978 /* TheMovieDBSwift */,
 				A4E666BB1E74B948002FA978 /* TheMovieDBSwiftTests */,
 				A4E666C61E74B948002FA978 /* TheMovieDBSwiftUITests */,
@@ -385,7 +384,6 @@
 			files = (
 				A4E666AF1E74B948002FA978 /* Assets.xcassets in Resources */,
 				A438E8D11F37BCC60078C5CA /* LaunchScreen.storyboard in Resources */,
-				BCD2030C300FC10D004CBB08 /* Secrets.xcconfig in Resources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
@@ -601,6 +599,7 @@
 		};
 		A4E666CD1E74B948002FA978 /* Debug */ = {
 			isa = XCBuildConfiguration;
+			baseConfigurationReference = A4C0DE010000000000000301 /* Secrets.xcconfig */;
 			buildSettings = {
 				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
 				ASSETCATALOG_COMPILER_GLOBAL_ACCENT_COLOR_NAME = AccentColor;
@@ -616,6 +615,7 @@
 		};
 		A4E666CE1E74B948002FA978 /* Release */ = {
 			isa = XCBuildConfiguration;
+			baseConfigurationReference = A4C0DE010000000000000301 /* Secrets.xcconfig */;
 			buildSettings = {
 				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
 				ASSETCATALOG_COMPILER_GLOBAL_ACCENT_COLOR_NAME = AccentColor;
