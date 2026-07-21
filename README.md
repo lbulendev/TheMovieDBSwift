@@ -1,6 +1,9 @@
 # TheMovieDBSwift
 
-A small iOS app that browses and searches movies and TV series from [The Movie Database (TMDB)](https://www.themoviedb.org/) API. Originally written in 2017 with UIKit, storyboards, completion-handler networking, and Core Data; rewritten in 2026 as a modern SwiftUI app to demonstrate current iOS practices — and since extended with multi-catalog search, natural-language queries, and App Intents.
+A small app that browses and searches movies and TV series from [The Movie Database (TMDB)](https://www.themoviedb.org/) API. Originally written in 2017 with UIKit, storyboards, completion-handler networking, and Core Data; rewritten in 2026 as a modern SwiftUI app to demonstrate current iOS practices — and since extended with multi-catalog search, natural-language queries, and App Intents. The repo now hosts two apps:
+
+- **`iOS/`** — the SwiftUI app (the original and most complete)
+- **`android/`** — a Kotlin/Jetpack Compose port of the core features (lists, search, details, favorites), mirroring the iOS architecture and test strategy
 
 ## Features
 
@@ -62,3 +65,28 @@ Unit tests use **Swift Testing** (`@Test`, `#expect`, tags, parameterized cases)
 Two committed test plans make the strategy executable: **FullTests** (default — every suite plus the UI launch test, with code coverage) and **SmokeTests** (the `.smoke` tag plus the launch test, for quick PR gates — pick it from the scheme's test-plan menu or pass `-testPlan SmokeTests` to `xcodebuild`). A UI launch smoke test (`XCUIApplication`, XCTest) covers the one tier unit tests can't: the app actually starting to a working tab bar.
 
 Cross-cutting **area tags** (`.decoding`, `.networking`, `.viewModel`) let plans filter by component instead. Named test-case groups (`movie1`…`movie4`, each pinning a distinct decoding risk from a captured real TMDB response) feed parameterized tests, so each case passes or fails individually. Network tests drive the real `URLSession` implementation through a per-host `URLProtocol` stub, and view-model tests each run on an isolated `UserDefaults` suite — everything executes in parallel with no shared state.
+
+## Android port (`android/`)
+
+A Kotlin port of the core experience, written the way the iOS app is written — same defensive decoding rules, same state machines, same test taxonomy. App Intents and the natural-language parser are iOS-only for now; search goes straight to `/search/multi`.
+
+**Stack** — Jetpack Compose + Material 3, `ViewModel` + `StateFlow` (the `@Observable` analog), Retrofit + OkHttp + kotlinx.serialization, Coil for artwork, type-safe Navigation Compose, and **Jetpack DataStore** for favorites. minSdk 26 / targetSdk 36, Kotlin DSL build with a version catalog.
+
+**Feature parity** — popular movies list (a failed refresh keeps the list and shows a transient banner), mixed movie/TV search with the same lossy `media_type` decoder, offline-aware search gating (`ConnectivityManager` in place of `NWPathMonitor`), movie and TV detail screens with credits, and a Favorites tab.
+
+**Favorites storage** — the iOS app persists favorites as JSON snapshots in TMDB wire format via `UserDefaults`; the Android port does exactly the same via Preferences DataStore (same `favoriteItemsV2` key, same tagged wire shape, same namespaced `movie-603` / `tv-603` ids), so one serializer serves network, storage, and tests on both platforms.
+
+**Tests** — JUnit 5 with the same purpose tags (`smoke` / `sanity` / `regression`) and area tags as the Swift Testing suites, ported fixture-for-fixture: lenient dates, null image paths, integer `vote_average`, person-entry skipping, id-collision safety, the favorites round trip, HTTP error mapping through MockWebServer, and percent-encoded queries. The committed plans live in `android/TestPlans.md`:
+
+```sh
+./gradlew :app:testDebugUnitTest                      # FullTests
+./gradlew :app:testDebugUnitTest -PincludeTags=smoke  # SmokeTests
+```
+
+**Setup** — add `TMDB_TOKEN=<v4 read access token>` to `android/local.properties` (git-ignored), the Gradle analog of `Secrets.xcconfig`; the app fails fast at launch if it's missing.
+
+## Future work
+
+- **SwiftData (iOS)** — replace the `UserDefaults` favorites snapshots with a SwiftData model, and add an offline catalog cache (popular list and past search results browsable without a network)
+- **Room (Android)** — the matching move on Android: promote favorites from DataStore to Room and cache the catalog for offline browsing, keeping the two apps' storage architectures in step
+- **Natural-language search + assistant integration on Android** — port `QueryParser` behind the same search-plan seam, with App Shortcuts/AppFunctions as the App Intents analog
