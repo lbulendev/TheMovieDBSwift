@@ -39,10 +39,19 @@ TheMovieDBSwift/
 
 ## Requirements
 
-- Xcode 16+, iOS 17.6+
+**Both platforms**
 - A TMDB v4 read access token (free at [themoviedb.org/settings/api](https://www.themoviedb.org/settings/api))
 
-## Setup
+**iOS (`iOS/`) — Xcode / Swift**
+- Xcode 16+ (Swift 6)
+- iOS 17.6+ deployment target
+
+**Android (`android/`) — Android Studio / Kotlin**
+- Android Studio (current stable; the project uses AGP 9.3, Kotlin 2.2, Gradle 9.5 via the wrapper)
+- JDK 21 (the Studio-bundled JetBrains Runtime works — select it as the Gradle JDK)
+- Android SDK platform 36 (minSdk 26 / target 36)
+
+## Setup (iOS)
 
 The API credentials are injected at build time via a git-ignored xcconfig:
 
@@ -83,7 +92,7 @@ A Kotlin port of the core experience, written the way the iOS app is written —
 ./gradlew :app:testDebugUnitTest -PincludeTags=smoke  # SmokeTests
 ```
 
-**Setup** — add `TMDB_TOKEN=<v4 read access token>` to `android/local.properties` (git-ignored), the Gradle analog of `Secrets.xcconfig`; the app fails fast at launch if it's missing.
+**Setup (Android)** — open `android/` in Android Studio and add `TMDB_TOKEN=<v4 read access token>` to `android/local.properties` (git-ignored), the Gradle analog of `Secrets.xcconfig`; the app fails fast at launch if it's missing. The launcher icon is generated from the iOS app icon (`MovieDB-1024.png`) as adaptive-icon layers plus legacy mipmaps, so both apps share one mark.
 
 ## Future work
 

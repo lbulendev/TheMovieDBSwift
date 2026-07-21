@@ -7,4 +7,6 @@
     <color name="teal_700">#FF018786</color>
     <color name="black">#FF000000</color>
     <color name="white">#FFFFFFFF</color>
+    <!-- Matches the white background of the iOS app icon (MovieDB-1024.png). -->
+    <color name="ic_launcher_background">#FFFFFFFF</color>
 </resources>
