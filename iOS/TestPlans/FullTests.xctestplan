@@ -1,0 +1,31 @@
+{
+  "configurations" : [
+    {
+      "id" : "A4C0DE02-0000-4000-8000-000000000001",
+      "name" : "Default",
+      "options" : {
+
+      }
+    }
+  ],
+  "defaultOptions" : {
+    "codeCoverage" : true
+  },
+  "testTargets" : [
+    {
+      "target" : {
+        "containerPath" : "container:TheMovieDBSwift.xcodeproj",
+        "identifier" : "A4E666B71E74B948002FA978",
+        "name" : "TheMovieDBSwiftTests"
+      }
+    },
+    {
+      "target" : {
+        "containerPath" : "container:TheMovieDBSwift.xcodeproj",
+        "identifier" : "A4E666C21E74B948002FA978",
+        "name" : "TheMovieDBSwiftUITests"
+      }
+    }
+  ],
+  "version" : 1
+}

@@ -1,0 +1,736 @@
+// !$*UTF8*$!
+{
+	archiveVersion = 1;
+	classes = {
+	};
+	objectVersion = 46;
+	objects = {
+
+/* Begin PBXBuildFile section */
+		A438E8C71F37BCA20078C5CA /* Movie.swift in Sources */ = {isa = PBXBuildFile; fileRef = A438E8C21F37BCA20078C5CA /* Movie.swift */; };
+		A438E8D11F37BCC60078C5CA /* LaunchScreen.storyboard in Resources */ = {isa = PBXBuildFile; fileRef = A438E8CB1F37BCC60078C5CA /* LaunchScreen.storyboard */; };
+		A4C0DE010000000000000101 /* TheMovieDBSwiftApp.swift in Sources */ = {isa = PBXBuildFile; fileRef = A4C0DE010000000000000001 /* TheMovieDBSwiftApp.swift */; };
+		A4C0DE010000000000000102 /* Endpoint.swift in Sources */ = {isa = PBXBuildFile; fileRef = A4C0DE010000000000000002 /* Endpoint.swift */; };
+		A4C0DE010000000000000103 /* NetworkService.swift in Sources */ = {isa = PBXBuildFile; fileRef = A4C0DE010000000000000003 /* NetworkService.swift */; };
+		A4C0DE010000000000000104 /* MovieClient.swift in Sources */ = {isa = PBXBuildFile; fileRef = A4C0DE010000000000000004 /* MovieClient.swift */; };
+		A4C0DE010000000000000105 /* MovieListViewModel.swift in Sources */ = {isa = PBXBuildFile; fileRef = A4C0DE010000000000000005 /* MovieListViewModel.swift */; };
+		A4C0DE010000000000000106 /* RootView.swift in Sources */ = {isa = PBXBuildFile; fileRef = A4C0DE010000000000000006 /* RootView.swift */; };
+		A4C0DE010000000000000107 /* MovieListView.swift in Sources */ = {isa = PBXBuildFile; fileRef = A4C0DE010000000000000007 /* MovieListView.swift */; };
+		A4C0DE010000000000000108 /* MovieRowView.swift in Sources */ = {isa = PBXBuildFile; fileRef = A4C0DE010000000000000008 /* MovieRowView.swift */; };
+		A4C0DE010000000000000109 /* MovieDetailView.swift in Sources */ = {isa = PBXBuildFile; fileRef = A4C0DE010000000000000009 /* MovieDetailView.swift */; };
+		A4C0DE01000000000000010A /* FavoritesView.swift in Sources */ = {isa = PBXBuildFile; fileRef = A4C0DE01000000000000000A /* FavoritesView.swift */; };
+		A4C0DE01000000000000010B /* MockNetworkService.swift in Sources */ = {isa = PBXBuildFile; fileRef = A4C0DE01000000000000000B /* MockNetworkService.swift */; };
+		A4C0DE01000000000000010C /* PreviewSupport.swift in Sources */ = {isa = PBXBuildFile; fileRef = A4C0DE01000000000000000C /* PreviewSupport.swift */; };
+		A4C0DE01000000000000010D /* SplashView.swift in Sources */ = {isa = PBXBuildFile; fileRef = A4C0DE01000000000000000D /* SplashView.swift */; };
+		A4C0DE01000000000000010E /* NetworkMonitor.swift in Sources */ = {isa = PBXBuildFile; fileRef = A4C0DE01000000000000000E /* NetworkMonitor.swift */; };
+		A4C0DE01000000000000010F /* MovieDetails.swift in Sources */ = {isa = PBXBuildFile; fileRef = A4C0DE01000000000000000F /* MovieDetails.swift */; };
+		A4C0DE010000000000000110 /* TVShow.swift in Sources */ = {isa = PBXBuildFile; fileRef = A4C0DE010000000000000010 /* TVShow.swift */; };
+		A4C0DE010000000000000111 /* MediaItem.swift in Sources */ = {isa = PBXBuildFile; fileRef = A4C0DE010000000000000011 /* MediaItem.swift */; };
+		A4C0DE010000000000000112 /* TVShowDetails.swift in Sources */ = {isa = PBXBuildFile; fileRef = A4C0DE010000000000000012 /* TVShowDetails.swift */; };
+		A4C0DE010000000000000113 /* MediaRowView.swift in Sources */ = {isa = PBXBuildFile; fileRef = A4C0DE010000000000000013 /* MediaRowView.swift */; };
+		A4C0DE010000000000000114 /* TVShowDetailView.swift in Sources */ = {isa = PBXBuildFile; fileRef = A4C0DE010000000000000014 /* TVShowDetailView.swift */; };
+		A4C0DE010000000000000115 /* QueryParser.swift in Sources */ = {isa = PBXBuildFile; fileRef = A4C0DE010000000000000015 /* QueryParser.swift */; };
+		A4C0DE010000000000000116 /* MediaSearchService.swift in Sources */ = {isa = PBXBuildFile; fileRef = A4C0DE010000000000000016 /* MediaSearchService.swift */; };
+		A4C0DE010000000000000117 /* MediaEntity.swift in Sources */ = {isa = PBXBuildFile; fileRef = A4C0DE010000000000000017 /* MediaEntity.swift */; };
+		A4C0DE010000000000000118 /* SearchMediaIntent.swift in Sources */ = {isa = PBXBuildFile; fileRef = A4C0DE010000000000000018 /* SearchMediaIntent.swift */; };
+		A4C0DE010000000000000119 /* OpenSearchIntent.swift in Sources */ = {isa = PBXBuildFile; fileRef = A4C0DE010000000000000019 /* OpenSearchIntent.swift */; };
+		A4C0DE020000000000000101 /* TestFixtures.swift in Sources */ = {isa = PBXBuildFile; fileRef = A4C0DE020000000000000001 /* TestFixtures.swift */; };
+		A4C0DE020000000000000108 /* TestData.swift in Sources */ = {isa = PBXBuildFile; fileRef = A4C0DE020000000000000008 /* TestData.swift */; };
+		A4C0DE020000000000000109 /* TestTags.swift in Sources */ = {isa = PBXBuildFile; fileRef = A4C0DE020000000000000009 /* TestTags.swift */; };
+		A4C0DE02000000000000010A /* TestSupport.swift in Sources */ = {isa = PBXBuildFile; fileRef = A4C0DE02000000000000000A /* TestSupport.swift */; };
+		A4C0DE02000000000000010B /* SmokeTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = A4C0DE02000000000000000B /* SmokeTests.swift */; };
+		A4C0DE02000000000000010C /* SanityTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = A4C0DE02000000000000000C /* SanityTests.swift */; };
+		A4C0DE02000000000000010D /* RegressionTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = A4C0DE02000000000000000D /* RegressionTests.swift */; };
+		A4E666AF1E74B948002FA978 /* Assets.xcassets in Resources */ = {isa = PBXBuildFile; fileRef = A4E666AE1E74B948002FA978 /* Assets.xcassets */; };
+		A4E666C81E74B948002FA978 /* TheMovieDBSwiftUITests.swift in Sources */ = {isa = PBXBuildFile; fileRef = A4E666C71E74B948002FA978 /* TheMovieDBSwiftUITests.swift */; };
+		BCD2030C300FC10D004CBB08 /* Secrets.xcconfig in Resources */ = {isa = PBXBuildFile; fileRef = BCD2030B300FC10D004CBB08 /* Secrets.xcconfig */; };
+/* End PBXBuildFile section */
+
+/* Begin PBXContainerItemProxy section */
+		A4E666B91E74B948002FA978 /* PBXContainerItemProxy */ = {
+			isa = PBXContainerItemProxy;
+			containerPortal = A4E666991E74B948002FA978 /* Project object */;
+			proxyType = 1;
+			remoteGlobalIDString = A4E666A01E74B948002FA978;
+			remoteInfo = TheMovieDBSwift;
+		};
+		A4E666C41E74B948002FA978 /* PBXContainerItemProxy */ = {
+			isa = PBXContainerItemProxy;
+			containerPortal = A4E666991E74B948002FA978 /* Project object */;
+			proxyType = 1;
+			remoteGlobalIDString = A4E666A01E74B948002FA978;
+			remoteInfo = TheMovieDBSwift;
+		};
+/* End PBXContainerItemProxy section */
+
+/* Begin PBXFileReference section */
+		A438E8C21F37BCA20078C5CA /* Movie.swift */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.swift; name = Movie.swift; path = Models/Movie.swift; sourceTree = "<group>"; };
+		A438E8CC1F37BCC60078C5CA /* Base */ = {isa = PBXFileReference; lastKnownFileType = file.storyboard; name = Base; path = Views/Base.lproj/LaunchScreen.storyboard; sourceTree = "<group>"; };
+		A4C0DE010000000000000001 /* TheMovieDBSwiftApp.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; name = TheMovieDBSwiftApp.swift; path = App/TheMovieDBSwiftApp.swift; sourceTree = "<group>"; };
+		A4C0DE010000000000000002 /* Endpoint.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; name = Endpoint.swift; path = Networking/Endpoint.swift; sourceTree = "<group>"; };
+		A4C0DE010000000000000003 /* NetworkService.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; name = NetworkService.swift; path = Networking/NetworkService.swift; sourceTree = "<group>"; };
+		A4C0DE010000000000000004 /* MovieClient.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; name = MovieClient.swift; path = Networking/MovieClient.swift; sourceTree = "<group>"; };
+		A4C0DE010000000000000005 /* MovieListViewModel.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; name = MovieListViewModel.swift; path = ViewModels/MovieListViewModel.swift; sourceTree = "<group>"; };
+		A4C0DE010000000000000006 /* RootView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; name = RootView.swift; path = Views/RootView.swift; sourceTree = "<group>"; };
+		A4C0DE010000000000000007 /* MovieListView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; name = MovieListView.swift; path = Views/MovieListView.swift; sourceTree = "<group>"; };
+		A4C0DE010000000000000008 /* MovieRowView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; name = MovieRowView.swift; path = Views/MovieRowView.swift; sourceTree = "<group>"; };
+		A4C0DE010000000000000009 /* MovieDetailView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; name = MovieDetailView.swift; path = Views/MovieDetailView.swift; sourceTree = "<group>"; };
+		A4C0DE01000000000000000A /* FavoritesView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; name = FavoritesView.swift; path = Views/FavoritesView.swift; sourceTree = "<group>"; };
+		A4C0DE01000000000000000B /* MockNetworkService.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; name = MockNetworkService.swift; path = Networking/MockNetworkService.swift; sourceTree = "<group>"; };
+		A4C0DE01000000000000000C /* PreviewSupport.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; name = PreviewSupport.swift; path = App/PreviewSupport.swift; sourceTree = "<group>"; };
+		A4C0DE01000000000000000D /* SplashView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; name = SplashView.swift; path = Views/SplashView.swift; sourceTree = "<group>"; };
+		A4C0DE01000000000000000E /* NetworkMonitor.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; name = NetworkMonitor.swift; path = Networking/NetworkMonitor.swift; sourceTree = "<group>"; };
+		A4C0DE01000000000000000F /* MovieDetails.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; name = MovieDetails.swift; path = Models/MovieDetails.swift; sourceTree = "<group>"; };
+		A4C0DE010000000000000010 /* TVShow.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; name = TVShow.swift; path = Models/TVShow.swift; sourceTree = "<group>"; };
+		A4C0DE010000000000000011 /* MediaItem.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; name = MediaItem.swift; path = Models/MediaItem.swift; sourceTree = "<group>"; };
+		A4C0DE010000000000000012 /* TVShowDetails.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; name = TVShowDetails.swift; path = Models/TVShowDetails.swift; sourceTree = "<group>"; };
+		A4C0DE010000000000000013 /* MediaRowView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; name = MediaRowView.swift; path = Views/MediaRowView.swift; sourceTree = "<group>"; };
+		A4C0DE010000000000000014 /* TVShowDetailView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; name = TVShowDetailView.swift; path = Views/TVShowDetailView.swift; sourceTree = "<group>"; };
+		A4C0DE010000000000000015 /* QueryParser.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; name = QueryParser.swift; path = Search/QueryParser.swift; sourceTree = "<group>"; };
+		A4C0DE010000000000000016 /* MediaSearchService.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; name = MediaSearchService.swift; path = Search/MediaSearchService.swift; sourceTree = "<group>"; };
+		A4C0DE010000000000000017 /* MediaEntity.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; name = MediaEntity.swift; path = Intents/MediaEntity.swift; sourceTree = "<group>"; };
+		A4C0DE010000000000000018 /* SearchMediaIntent.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; name = SearchMediaIntent.swift; path = Intents/SearchMediaIntent.swift; sourceTree = "<group>"; };
+		A4C0DE010000000000000019 /* OpenSearchIntent.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; name = OpenSearchIntent.swift; path = Intents/OpenSearchIntent.swift; sourceTree = "<group>"; };
+		A4C0DE020000000000000001 /* TestFixtures.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = TestFixtures.swift; sourceTree = "<group>"; };
+		A4C0DE020000000000000008 /* TestData.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = TestData.swift; sourceTree = "<group>"; };
+		A4C0DE020000000000000009 /* TestTags.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = TestTags.swift; sourceTree = "<group>"; };
+		A4C0DE02000000000000000A /* TestSupport.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = TestSupport.swift; sourceTree = "<group>"; };
+		A4C0DE02000000000000000B /* SmokeTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SmokeTests.swift; sourceTree = "<group>"; };
+		A4C0DE02000000000000000C /* SanityTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SanityTests.swift; sourceTree = "<group>"; };
+		A4C0DE02000000000000000D /* RegressionTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = RegressionTests.swift; sourceTree = "<group>"; };
+		A4E666A11E74B948002FA978 /* TheMovieDBSwift.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = TheMovieDBSwift.app; sourceTree = BUILT_PRODUCTS_DIR; };
+		A4E666AE1E74B948002FA978 /* Assets.xcassets */ = {isa = PBXFileReference; lastKnownFileType = folder.assetcatalog; path = Assets.xcassets; sourceTree = "<group>"; };
+		A4E666B31E74B948002FA978 /* Info.plist */ = {isa = PBXFileReference; lastKnownFileType = text.plist.xml; path = Info.plist; sourceTree = "<group>"; };
+		A4E666B81E74B948002FA978 /* TheMovieDBSwiftTests.xctest */ = {isa = PBXFileReference; explicitFileType = wrapper.cfbundle; includeInIndex = 0; path = TheMovieDBSwiftTests.xctest; sourceTree = BUILT_PRODUCTS_DIR; };
+		A4E666BE1E74B948002FA978 /* Info.plist */ = {isa = PBXFileReference; lastKnownFileType = text.plist.xml; path = Info.plist; sourceTree = "<group>"; };
+		A4E666C31E74B948002FA978 /* TheMovieDBSwiftUITests.xctest */ = {isa = PBXFileReference; explicitFileType = wrapper.cfbundle; includeInIndex = 0; path = TheMovieDBSwiftUITests.xctest; sourceTree = BUILT_PRODUCTS_DIR; };
+		A4E666C71E74B948002FA978 /* TheMovieDBSwiftUITests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = TheMovieDBSwiftUITests.swift; sourceTree = "<group>"; };
+		A4E666C91E74B948002FA978 /* Info.plist */ = {isa = PBXFileReference; lastKnownFileType = text.plist.xml; path = Info.plist; sourceTree = "<group>"; };
+		BCD2030B300FC10D004CBB08 /* Secrets.xcconfig */ = {isa = PBXFileReference; lastKnownFileType = text.xcconfig; path = Secrets.xcconfig; sourceTree = "<group>"; };
+/* End PBXFileReference section */
+
+/* Begin PBXFrameworksBuildPhase section */
+		A4E6669E1E74B948002FA978 /* Frameworks */ = {
+			isa = PBXFrameworksBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		A4E666B51E74B948002FA978 /* Frameworks */ = {
+			isa = PBXFrameworksBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		A4E666C01E74B948002FA978 /* Frameworks */ = {
+			isa = PBXFrameworksBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+/* End PBXFrameworksBuildPhase section */
+
+/* Begin PBXGroup section */
+		A4C0DE010000000000000201 /* App */ = {
+			isa = PBXGroup;
+			children = (
+				A4C0DE010000000000000001 /* TheMovieDBSwiftApp.swift */,
+				A4C0DE01000000000000000C /* PreviewSupport.swift */,
+			);
+			name = App;
+			sourceTree = "<group>";
+		};
+		A4C0DE010000000000000202 /* Networking */ = {
+			isa = PBXGroup;
+			children = (
+				A4C0DE010000000000000002 /* Endpoint.swift */,
+				A4C0DE010000000000000003 /* NetworkService.swift */,
+				A4C0DE010000000000000004 /* MovieClient.swift */,
+				A4C0DE01000000000000000E /* NetworkMonitor.swift */,
+				A4C0DE01000000000000000B /* MockNetworkService.swift */,
+			);
+			name = Networking;
+			sourceTree = "<group>";
+		};
+		A4C0DE010000000000000203 /* ViewModels */ = {
+			isa = PBXGroup;
+			children = (
+				A4C0DE010000000000000005 /* MovieListViewModel.swift */,
+			);
+			name = ViewModels;
+			sourceTree = "<group>";
+		};
+		A4C0DE010000000000000204 /* Search */ = {
+			isa = PBXGroup;
+			children = (
+				A4C0DE010000000000000015 /* QueryParser.swift */,
+				A4C0DE010000000000000016 /* MediaSearchService.swift */,
+			);
+			name = Search;
+			sourceTree = "<group>";
+		};
+		A4C0DE010000000000000205 /* Intents */ = {
+			isa = PBXGroup;
+			children = (
+				A4C0DE010000000000000017 /* MediaEntity.swift */,
+				A4C0DE010000000000000018 /* SearchMediaIntent.swift */,
+				A4C0DE010000000000000019 /* OpenSearchIntent.swift */,
+			);
+			name = Intents;
+			sourceTree = "<group>";
+		};
+		A4E666981E74B948002FA978 = {
+			isa = PBXGroup;
+			children = (
+				BCD2030B300FC10D004CBB08 /* Secrets.xcconfig */,
+				A4E666A31E74B948002FA978 /* TheMovieDBSwift */,
+				A4E666BB1E74B948002FA978 /* TheMovieDBSwiftTests */,
+				A4E666C61E74B948002FA978 /* TheMovieDBSwiftUITests */,
+				A4E666A21E74B948002FA978 /* Products */,
+			);
+			sourceTree = "<group>";
+		};
+		A4E666A21E74B948002FA978 /* Products */ = {
+			isa = PBXGroup;
+			children = (
+				A4E666A11E74B948002FA978 /* TheMovieDBSwift.app */,
+				A4E666B81E74B948002FA978 /* TheMovieDBSwiftTests.xctest */,
+				A4E666C31E74B948002FA978 /* TheMovieDBSwiftUITests.xctest */,
+			);
+			name = Products;
+			sourceTree = "<group>";
+		};
+		A4E666A31E74B948002FA978 /* TheMovieDBSwift */ = {
+			isa = PBXGroup;
+			children = (
+				A4C0DE010000000000000201 /* App */,
+				A4C0DE010000000000000205 /* Intents */,
+				A4C0DE010000000000000202 /* Networking */,
+				A4C0DE010000000000000204 /* Search */,
+				A4E666D51E74B99B002FA978 /* Models */,
+				A4C0DE010000000000000203 /* ViewModels */,
+				A4E666D71E74B9AF002FA978 /* Views */,
+				A4E666AE1E74B948002FA978 /* Assets.xcassets */,
+				A4E666B31E74B948002FA978 /* Info.plist */,
+			);
+			path = TheMovieDBSwift;
+			sourceTree = "<group>";
+		};
+		A4E666BB1E74B948002FA978 /* TheMovieDBSwiftTests */ = {
+			isa = PBXGroup;
+			children = (
+				A4C0DE020000000000000009 /* TestTags.swift */,
+				A4C0DE02000000000000000A /* TestSupport.swift */,
+				A4C0DE020000000000000001 /* TestFixtures.swift */,
+				A4C0DE020000000000000008 /* TestData.swift */,
+				A4C0DE02000000000000000B /* SmokeTests.swift */,
+				A4C0DE02000000000000000C /* SanityTests.swift */,
+				A4C0DE02000000000000000D /* RegressionTests.swift */,
+				A4E666BE1E74B948002FA978 /* Info.plist */,
+			);
+			path = TheMovieDBSwiftTests;
+			sourceTree = "<group>";
+		};
+		A4E666C61E74B948002FA978 /* TheMovieDBSwiftUITests */ = {
+			isa = PBXGroup;
+			children = (
+				A4E666C71E74B948002FA978 /* TheMovieDBSwiftUITests.swift */,
+				A4E666C91E74B948002FA978 /* Info.plist */,
+			);
+			path = TheMovieDBSwiftUITests;
+			sourceTree = "<group>";
+		};
+		A4E666D51E74B99B002FA978 /* Models */ = {
+			isa = PBXGroup;
+			children = (
+				A438E8C21F37BCA20078C5CA /* Movie.swift */,
+				A4C0DE01000000000000000F /* MovieDetails.swift */,
+				A4C0DE010000000000000010 /* TVShow.swift */,
+				A4C0DE010000000000000012 /* TVShowDetails.swift */,
+				A4C0DE010000000000000011 /* MediaItem.swift */,
+			);
+			name = Models;
+			sourceTree = "<group>";
+		};
+		A4E666D71E74B9AF002FA978 /* Views */ = {
+			isa = PBXGroup;
+			children = (
+				A438E8CB1F37BCC60078C5CA /* LaunchScreen.storyboard */,
+				A4C0DE01000000000000000D /* SplashView.swift */,
+				A4C0DE010000000000000006 /* RootView.swift */,
+				A4C0DE010000000000000007 /* MovieListView.swift */,
+				A4C0DE010000000000000008 /* MovieRowView.swift */,
+				A4C0DE010000000000000013 /* MediaRowView.swift */,
+				A4C0DE010000000000000009 /* MovieDetailView.swift */,
+				A4C0DE010000000000000014 /* TVShowDetailView.swift */,
+				A4C0DE01000000000000000A /* FavoritesView.swift */,
+			);
+			name = Views;
+			sourceTree = "<group>";
+		};
+/* End PBXGroup section */
+
+/* Begin PBXNativeTarget section */
+		A4E666A01E74B948002FA978 /* TheMovieDBSwift */ = {
+			isa = PBXNativeTarget;
+			buildConfigurationList = A4E666CC1E74B948002FA978 /* Build configuration list for PBXNativeTarget "TheMovieDBSwift" */;
+			buildPhases = (
+				A4E6669D1E74B948002FA978 /* Sources */,
+				A4E6669E1E74B948002FA978 /* Frameworks */,
+				A4E6669F1E74B948002FA978 /* Resources */,
+			);
+			buildRules = (
+			);
+			dependencies = (
+			);
+			name = TheMovieDBSwift;
+			productName = TheMovieDBSwift;
+			productReference = A4E666A11E74B948002FA978 /* TheMovieDBSwift.app */;
+			productType = "com.apple.product-type.application";
+		};
+		A4E666B71E74B948002FA978 /* TheMovieDBSwiftTests */ = {
+			isa = PBXNativeTarget;
+			buildConfigurationList = A4E666CF1E74B948002FA978 /* Build configuration list for PBXNativeTarget "TheMovieDBSwiftTests" */;
+			buildPhases = (
+				A4E666B41E74B948002FA978 /* Sources */,
+				A4E666B51E74B948002FA978 /* Frameworks */,
+				A4E666B61E74B948002FA978 /* Resources */,
+			);
+			buildRules = (
+			);
+			dependencies = (
+				A4E666BA1E74B948002FA978 /* PBXTargetDependency */,
+			);
+			name = TheMovieDBSwiftTests;
+			productName = TheMovieDBSwiftTests;
+			productReference = A4E666B81E74B948002FA978 /* TheMovieDBSwiftTests.xctest */;
+			productType = "com.apple.product-type.bundle.unit-test";
+		};
+		A4E666C21E74B948002FA978 /* TheMovieDBSwiftUITests */ = {
+			isa = PBXNativeTarget;
+			buildConfigurationList = A4E666D21E74B948002FA978 /* Build configuration list for PBXNativeTarget "TheMovieDBSwiftUITests" */;
+			buildPhases = (
+				A4E666BF1E74B948002FA978 /* Sources */,
+				A4E666C01E74B948002FA978 /* Frameworks */,
+				A4E666C11E74B948002FA978 /* Resources */,
+			);
+			buildRules = (
+			);
+			dependencies = (
+				A4E666C51E74B948002FA978 /* PBXTargetDependency */,
+			);
+			name = TheMovieDBSwiftUITests;
+			productName = TheMovieDBSwiftUITests;
+			productReference = A4E666C31E74B948002FA978 /* TheMovieDBSwiftUITests.xctest */;
+			productType = "com.apple.product-type.bundle.ui-testing";
+		};
+/* End PBXNativeTarget section */
+
+/* Begin PBXProject section */
+		A4E666991E74B948002FA978 /* Project object */ = {
+			isa = PBXProject;
+			attributes = {
+				LastSwiftUpdateCheck = 0820;
+				LastUpgradeCheck = 1240;
+				ORGANIZATIONNAME = "Larry Bulen";
+				TargetAttributes = {
+					A4E666A01E74B948002FA978 = {
+						CreatedOnToolsVersion = 8.2.1;
+						DevelopmentTeam = 3P9AZUG9KY;
+						ProvisioningStyle = Automatic;
+					};
+					A4E666B71E74B948002FA978 = {
+						CreatedOnToolsVersion = 8.2.1;
+						DevelopmentTeam = 3P9AZUG9KY;
+						LastSwiftMigration = 1020;
+						ProvisioningStyle = Automatic;
+						TestTargetID = A4E666A01E74B948002FA978;
+					};
+					A4E666C21E74B948002FA978 = {
+						CreatedOnToolsVersion = 8.2.1;
+						DevelopmentTeam = 3P9AZUG9KY;
+						LastSwiftMigration = 1020;
+						ProvisioningStyle = Automatic;
+						TestTargetID = A4E666A01E74B948002FA978;
+					};
+				};
+			};
+			buildConfigurationList = A4E6669C1E74B948002FA978 /* Build configuration list for PBXProject "TheMovieDBSwift" */;
+			compatibilityVersion = "Xcode 3.2";
+			developmentRegion = en;
+			hasScannedForEncodings = 0;
+			knownRegions = (
+				en,
+				Base,
+			);
+			mainGroup = A4E666981E74B948002FA978;
+			productRefGroup = A4E666A21E74B948002FA978 /* Products */;
+			projectDirPath = "";
+			projectRoot = "";
+			targets = (
+				A4E666A01E74B948002FA978 /* TheMovieDBSwift */,
+				A4E666B71E74B948002FA978 /* TheMovieDBSwiftTests */,
+				A4E666C21E74B948002FA978 /* TheMovieDBSwiftUITests */,
+			);
+		};
+/* End PBXProject section */
+
+/* Begin PBXResourcesBuildPhase section */
+		A4E6669F1E74B948002FA978 /* Resources */ = {
+			isa = PBXResourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				A4E666AF1E74B948002FA978 /* Assets.xcassets in Resources */,
+				A438E8D11F37BCC60078C5CA /* LaunchScreen.storyboard in Resources */,
+				BCD2030C300FC10D004CBB08 /* Secrets.xcconfig in Resources */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		A4E666B61E74B948002FA978 /* Resources */ = {
+			isa = PBXResourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		A4E666C11E74B948002FA978 /* Resources */ = {
+			isa = PBXResourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+/* End PBXResourcesBuildPhase section */
+
+/* Begin PBXSourcesBuildPhase section */
+		A4E6669D1E74B948002FA978 /* Sources */ = {
+			isa = PBXSourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				A4C0DE010000000000000101 /* TheMovieDBSwiftApp.swift in Sources */,
+				A4C0DE010000000000000102 /* Endpoint.swift in Sources */,
+				A4C0DE010000000000000103 /* NetworkService.swift in Sources */,
+				A4C0DE010000000000000104 /* MovieClient.swift in Sources */,
+				A4C0DE01000000000000010B /* MockNetworkService.swift in Sources */,
+				A4C0DE01000000000000010E /* NetworkMonitor.swift in Sources */,
+				A4C0DE01000000000000010C /* PreviewSupport.swift in Sources */,
+				A438E8C71F37BCA20078C5CA /* Movie.swift in Sources */,
+				A4C0DE01000000000000010F /* MovieDetails.swift in Sources */,
+				A4C0DE010000000000000110 /* TVShow.swift in Sources */,
+				A4C0DE010000000000000111 /* MediaItem.swift in Sources */,
+				A4C0DE010000000000000112 /* TVShowDetails.swift in Sources */,
+				A4C0DE010000000000000113 /* MediaRowView.swift in Sources */,
+				A4C0DE010000000000000114 /* TVShowDetailView.swift in Sources */,
+				A4C0DE010000000000000115 /* QueryParser.swift in Sources */,
+				A4C0DE010000000000000116 /* MediaSearchService.swift in Sources */,
+				A4C0DE010000000000000117 /* MediaEntity.swift in Sources */,
+				A4C0DE010000000000000118 /* SearchMediaIntent.swift in Sources */,
+				A4C0DE010000000000000119 /* OpenSearchIntent.swift in Sources */,
+				A4C0DE010000000000000105 /* MovieListViewModel.swift in Sources */,
+				A4C0DE01000000000000010D /* SplashView.swift in Sources */,
+				A4C0DE010000000000000106 /* RootView.swift in Sources */,
+				A4C0DE010000000000000107 /* MovieListView.swift in Sources */,
+				A4C0DE010000000000000108 /* MovieRowView.swift in Sources */,
+				A4C0DE010000000000000109 /* MovieDetailView.swift in Sources */,
+				A4C0DE01000000000000010A /* FavoritesView.swift in Sources */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		A4E666B41E74B948002FA978 /* Sources */ = {
+			isa = PBXSourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				A4C0DE020000000000000109 /* TestTags.swift in Sources */,
+				A4C0DE02000000000000010A /* TestSupport.swift in Sources */,
+				A4C0DE020000000000000101 /* TestFixtures.swift in Sources */,
+				A4C0DE020000000000000108 /* TestData.swift in Sources */,
+				A4C0DE02000000000000010B /* SmokeTests.swift in Sources */,
+				A4C0DE02000000000000010C /* SanityTests.swift in Sources */,
+				A4C0DE02000000000000010D /* RegressionTests.swift in Sources */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		A4E666BF1E74B948002FA978 /* Sources */ = {
+			isa = PBXSourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				A4E666C81E74B948002FA978 /* TheMovieDBSwiftUITests.swift in Sources */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+/* End PBXSourcesBuildPhase section */
+
+/* Begin PBXTargetDependency section */
+		A4E666BA1E74B948002FA978 /* PBXTargetDependency */ = {
+			isa = PBXTargetDependency;
+			target = A4E666A01E74B948002FA978 /* TheMovieDBSwift */;
+			targetProxy = A4E666B91E74B948002FA978 /* PBXContainerItemProxy */;
+		};
+		A4E666C51E74B948002FA978 /* PBXTargetDependency */ = {
+			isa = PBXTargetDependency;
+			target = A4E666A01E74B948002FA978 /* TheMovieDBSwift */;
+			targetProxy = A4E666C41E74B948002FA978 /* PBXContainerItemProxy */;
+		};
+/* End PBXTargetDependency section */
+
+/* Begin PBXVariantGroup section */
+		A438E8CB1F37BCC60078C5CA /* LaunchScreen.storyboard */ = {
+			isa = PBXVariantGroup;
+			children = (
+				A438E8CC1F37BCC60078C5CA /* Base */,
+			);
+			name = LaunchScreen.storyboard;
+			sourceTree = "<group>";
+		};
+/* End PBXVariantGroup section */
+
+/* Begin XCBuildConfiguration section */
+		A4E666CA1E74B948002FA978 /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ALWAYS_SEARCH_USER_PATHS = NO;
+				CLANG_ANALYZER_NONNULL = YES;
+				CLANG_CXX_LANGUAGE_STANDARD = "gnu++0x";
+				CLANG_CXX_LIBRARY = "libc++";
+				CLANG_ENABLE_MODULES = YES;
+				CLANG_ENABLE_OBJC_ARC = YES;
+				CLANG_WARN_BLOCK_CAPTURE_AUTORELEASING = YES;
+				CLANG_WARN_BOOL_CONVERSION = YES;
+				CLANG_WARN_COMMA = YES;
+				CLANG_WARN_CONSTANT_CONVERSION = YES;
+				CLANG_WARN_DEPRECATED_OBJC_IMPLEMENTATIONS = YES;
+				CLANG_WARN_DIRECT_OBJC_ISA_USAGE = YES_ERROR;
+				CLANG_WARN_DOCUMENTATION_COMMENTS = YES;
+				CLANG_WARN_EMPTY_BODY = YES;
+				CLANG_WARN_ENUM_CONVERSION = YES;
+				CLANG_WARN_INFINITE_RECURSION = YES;
+				CLANG_WARN_INT_CONVERSION = YES;
+				CLANG_WARN_NON_LITERAL_NULL_CONVERSION = YES;
+				CLANG_WARN_OBJC_IMPLICIT_RETAIN_SELF = YES;
+				CLANG_WARN_OBJC_LITERAL_CONVERSION = YES;
+				CLANG_WARN_OBJC_ROOT_CLASS = YES_ERROR;
+				CLANG_WARN_QUOTED_INCLUDE_IN_FRAMEWORK_HEADER = YES;
+				CLANG_WARN_RANGE_LOOP_ANALYSIS = YES;
+				CLANG_WARN_STRICT_PROTOTYPES = YES;
+				CLANG_WARN_SUSPICIOUS_MOVE = YES;
+				CLANG_WARN_UNREACHABLE_CODE = YES;
+				CLANG_WARN__DUPLICATE_METHOD_MATCH = YES;
+				"CODE_SIGN_IDENTITY[sdk=iphoneos*]" = "iPhone Developer";
+				COPY_PHASE_STRIP = NO;
+				DEBUG_INFORMATION_FORMAT = dwarf;
+				ENABLE_STRICT_OBJC_MSGSEND = YES;
+				ENABLE_TESTABILITY = YES;
+				GCC_C_LANGUAGE_STANDARD = gnu99;
+				GCC_DYNAMIC_NO_PIC = NO;
+				GCC_NO_COMMON_BLOCKS = YES;
+				GCC_OPTIMIZATION_LEVEL = 0;
+				GCC_PREPROCESSOR_DEFINITIONS = (
+					"DEBUG=1",
+					"$(inherited)",
+				);
+				GCC_WARN_64_TO_32_BIT_CONVERSION = YES;
+				GCC_WARN_ABOUT_RETURN_TYPE = YES_ERROR;
+				GCC_WARN_UNDECLARED_SELECTOR = YES;
+				GCC_WARN_UNINITIALIZED_AUTOS = YES_AGGRESSIVE;
+				GCC_WARN_UNUSED_FUNCTION = YES;
+				GCC_WARN_UNUSED_VARIABLE = YES;
+				IPHONEOS_DEPLOYMENT_TARGET = 17.6;
+				MTL_ENABLE_DEBUG_INFO = YES;
+				ONLY_ACTIVE_ARCH = YES;
+				SDKROOT = iphoneos;
+				SWIFT_ACTIVE_COMPILATION_CONDITIONS = DEBUG;
+				SWIFT_OPTIMIZATION_LEVEL = "-Onone";
+				TARGETED_DEVICE_FAMILY = "1,2";
+			};
+			name = Debug;
+		};
+		A4E666CB1E74B948002FA978 /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ALWAYS_SEARCH_USER_PATHS = NO;
+				CLANG_ANALYZER_NONNULL = YES;
+				CLANG_CXX_LANGUAGE_STANDARD = "gnu++0x";
+				CLANG_CXX_LIBRARY = "libc++";
+				CLANG_ENABLE_MODULES = YES;
+				CLANG_ENABLE_OBJC_ARC = YES;
+				CLANG_WARN_BLOCK_CAPTURE_AUTORELEASING = YES;
+				CLANG_WARN_BOOL_CONVERSION = YES;
+				CLANG_WARN_COMMA = YES;
+				CLANG_WARN_CONSTANT_CONVERSION = YES;
+				CLANG_WARN_DEPRECATED_OBJC_IMPLEMENTATIONS = YES;
+				CLANG_WARN_DIRECT_OBJC_ISA_USAGE = YES_ERROR;
+				CLANG_WARN_DOCUMENTATION_COMMENTS = YES;
+				CLANG_WARN_EMPTY_BODY = YES;
+				CLANG_WARN_ENUM_CONVERSION = YES;
+				CLANG_WARN_INFINITE_RECURSION = YES;
+				CLANG_WARN_INT_CONVERSION = YES;
+				CLANG_WARN_NON_LITERAL_NULL_CONVERSION = YES;
+				CLANG_WARN_OBJC_IMPLICIT_RETAIN_SELF = YES;
+				CLANG_WARN_OBJC_LITERAL_CONVERSION = YES;
+				CLANG_WARN_OBJC_ROOT_CLASS = YES_ERROR;
+				CLANG_WARN_QUOTED_INCLUDE_IN_FRAMEWORK_HEADER = YES;
+				CLANG_WARN_RANGE_LOOP_ANALYSIS = YES;
+				CLANG_WARN_STRICT_PROTOTYPES = YES;
+				CLANG_WARN_SUSPICIOUS_MOVE = YES;
+				CLANG_WARN_UNREACHABLE_CODE = YES;
+				CLANG_WARN__DUPLICATE_METHOD_MATCH = YES;
+				"CODE_SIGN_IDENTITY[sdk=iphoneos*]" = "iPhone Developer";
+				COPY_PHASE_STRIP = NO;
+				DEBUG_INFORMATION_FORMAT = "dwarf-with-dsym";
+				ENABLE_NS_ASSERTIONS = NO;
+				ENABLE_STRICT_OBJC_MSGSEND = YES;
+				GCC_C_LANGUAGE_STANDARD = gnu99;
+				GCC_NO_COMMON_BLOCKS = YES;
+				GCC_WARN_64_TO_32_BIT_CONVERSION = YES;
+				GCC_WARN_ABOUT_RETURN_TYPE = YES_ERROR;
+				GCC_WARN_UNDECLARED_SELECTOR = YES;
+				GCC_WARN_UNINITIALIZED_AUTOS = YES_AGGRESSIVE;
+				GCC_WARN_UNUSED_FUNCTION = YES;
+				GCC_WARN_UNUSED_VARIABLE = YES;
+				IPHONEOS_DEPLOYMENT_TARGET = 17.6;
+				MTL_ENABLE_DEBUG_INFO = NO;
+				SDKROOT = iphoneos;
+				SWIFT_OPTIMIZATION_LEVEL = "-Owholemodule";
+				TARGETED_DEVICE_FAMILY = "1,2";
+				VALIDATE_PRODUCT = YES;
+			};
+			name = Release;
+		};
+		A4E666CD1E74B948002FA978 /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
+				ASSETCATALOG_COMPILER_GLOBAL_ACCENT_COLOR_NAME = AccentColor;
+				DEVELOPMENT_TEAM = 3P9AZUG9KY;
+				INFOPLIST_FILE = TheMovieDBSwift/Info.plist;
+				IPHONEOS_DEPLOYMENT_TARGET = 17.6;
+				LD_RUNPATH_SEARCH_PATHS = "$(inherited) @executable_path/Frameworks";
+				PRODUCT_BUNDLE_IDENTIFIER = com.lbulenapps.TheMovieDBSwift;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SWIFT_VERSION = 6.0;
+			};
+			name = Debug;
+		};
+		A4E666CE1E74B948002FA978 /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
+				ASSETCATALOG_COMPILER_GLOBAL_ACCENT_COLOR_NAME = AccentColor;
+				DEVELOPMENT_TEAM = 3P9AZUG9KY;
+				INFOPLIST_FILE = TheMovieDBSwift/Info.plist;
+				IPHONEOS_DEPLOYMENT_TARGET = 17.6;
+				LD_RUNPATH_SEARCH_PATHS = "$(inherited) @executable_path/Frameworks";
+				PRODUCT_BUNDLE_IDENTIFIER = com.lbulenapps.TheMovieDBSwift;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SWIFT_VERSION = 6.0;
+			};
+			name = Release;
+		};
+		A4E666D01E74B948002FA978 /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ALWAYS_EMBED_SWIFT_STANDARD_LIBRARIES = YES;
+				BUNDLE_LOADER = "$(TEST_HOST)";
+				DEVELOPMENT_TEAM = 3P9AZUG9KY;
+				INFOPLIST_FILE = TheMovieDBSwiftTests/Info.plist;
+				IPHONEOS_DEPLOYMENT_TARGET = 17.6;
+				LD_RUNPATH_SEARCH_PATHS = "$(inherited) @executable_path/Frameworks @loader_path/Frameworks";
+				PRODUCT_BUNDLE_IDENTIFIER = com.lbulenapps.TheMovieDBSwiftTests;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SWIFT_VERSION = 6.0;
+				TEST_HOST = "$(BUILT_PRODUCTS_DIR)/TheMovieDBSwift.app/TheMovieDBSwift";
+			};
+			name = Debug;
+		};
+		A4E666D11E74B948002FA978 /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ALWAYS_EMBED_SWIFT_STANDARD_LIBRARIES = YES;
+				BUNDLE_LOADER = "$(TEST_HOST)";
+				DEVELOPMENT_TEAM = 3P9AZUG9KY;
+				INFOPLIST_FILE = TheMovieDBSwiftTests/Info.plist;
+				IPHONEOS_DEPLOYMENT_TARGET = 17.6;
+				LD_RUNPATH_SEARCH_PATHS = "$(inherited) @executable_path/Frameworks @loader_path/Frameworks";
+				PRODUCT_BUNDLE_IDENTIFIER = com.lbulenapps.TheMovieDBSwiftTests;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SWIFT_VERSION = 6.0;
+				TEST_HOST = "$(BUILT_PRODUCTS_DIR)/TheMovieDBSwift.app/TheMovieDBSwift";
+			};
+			name = Release;
+		};
+		A4E666D31E74B948002FA978 /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ALWAYS_EMBED_SWIFT_STANDARD_LIBRARIES = YES;
+				DEVELOPMENT_TEAM = 3P9AZUG9KY;
+				INFOPLIST_FILE = TheMovieDBSwiftUITests/Info.plist;
+				IPHONEOS_DEPLOYMENT_TARGET = 17.6;
+				LD_RUNPATH_SEARCH_PATHS = "$(inherited) @executable_path/Frameworks @loader_path/Frameworks";
+				PRODUCT_BUNDLE_IDENTIFIER = com.lbulenapps.TheMovieDBSwiftUITests;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SWIFT_VERSION = 6.0;
+				TEST_TARGET_NAME = TheMovieDBSwift;
+			};
+			name = Debug;
+		};
+		A4E666D41E74B948002FA978 /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ALWAYS_EMBED_SWIFT_STANDARD_LIBRARIES = YES;
+				DEVELOPMENT_TEAM = 3P9AZUG9KY;
+				INFOPLIST_FILE = TheMovieDBSwiftUITests/Info.plist;
+				IPHONEOS_DEPLOYMENT_TARGET = 17.6;
+				LD_RUNPATH_SEARCH_PATHS = "$(inherited) @executable_path/Frameworks @loader_path/Frameworks";
+				PRODUCT_BUNDLE_IDENTIFIER = com.lbulenapps.TheMovieDBSwiftUITests;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SWIFT_VERSION = 6.0;
+				TEST_TARGET_NAME = TheMovieDBSwift;
+			};
+			name = Release;
+		};
+/* End XCBuildConfiguration section */
+
+/* Begin XCConfigurationList section */
+		A4E6669C1E74B948002FA978 /* Build configuration list for PBXProject "TheMovieDBSwift" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				A4E666CA1E74B948002FA978 /* Debug */,
+				A4E666CB1E74B948002FA978 /* Release */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Release;
+		};
+		A4E666CC1E74B948002FA978 /* Build configuration list for PBXNativeTarget "TheMovieDBSwift" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				A4E666CD1E74B948002FA978 /* Debug */,
+				A4E666CE1E74B948002FA978 /* Release */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Release;
+		};
+		A4E666CF1E74B948002FA978 /* Build configuration list for PBXNativeTarget "TheMovieDBSwiftTests" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				A4E666D01E74B948002FA978 /* Debug */,
+				A4E666D11E74B948002FA978 /* Release */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Release;
+		};
+		A4E666D21E74B948002FA978 /* Build configuration list for PBXNativeTarget "TheMovieDBSwiftUITests" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				A4E666D31E74B948002FA978 /* Debug */,
+				A4E666D41E74B948002FA978 /* Release */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Release;
+		};
+/* End XCConfigurationList section */
+	};
+	rootObject = A4E666991E74B948002FA978 /* Project object */;
+}
