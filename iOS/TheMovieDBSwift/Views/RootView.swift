@@ -14,9 +14,13 @@ struct RootView: View {
     var body: some View {
         TabView {
             MovieListView(viewModel: viewModel)
-                .tabItem { Label("Movies", systemImage: "film") }
+                .tabItem {
+                    Label(String(localized: "movies_tab", defaultValue: "Movies"), systemImage: "film")
+                }
             FavoritesView(viewModel: viewModel)
-                .tabItem { Label("Favorites", systemImage: "heart.fill") }
+                .tabItem {
+                    Label(String(localized: "favorites_title", defaultValue: "Favorites"), systemImage: "heart.fill")
+                }
         }
     }
 }

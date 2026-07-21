@@ -7,10 +7,10 @@ import com.curiousbeagle.android.themoviedbkotlin.data.MediaItem
 import com.curiousbeagle.android.themoviedbkotlin.data.Movie
 import com.curiousbeagle.android.themoviedbkotlin.data.MovieDetails
 import com.curiousbeagle.android.themoviedbkotlin.data.MovieRepository
+import com.curiousbeagle.android.themoviedbkotlin.data.TmdbException
 import com.curiousbeagle.android.themoviedbkotlin.data.TvShow
 import com.curiousbeagle.android.themoviedbkotlin.data.TvShowDetails
-import kotlinx.coroutines.Job
-import kotlinx.coroutines.delay
+import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
@@ -19,14 +19,41 @@ import kotlinx.coroutines.launch
 class MovieListViewModel(
     private val repository: MovieRepository,
     private val favoritesStore: FavoritesStore,
-    private val bannerDurationMillis: Long = 3_000,
 ) : ViewModel() {
+
+    /**
+     * The user-presentable category of a failure. The UI maps each case to
+     * a localized message; raw transport errors never reach the screen.
+     */
+    enum class ErrorKind {
+        OFFLINE, SERVER, GENERIC;
+
+        companion object {
+            /**
+             * Buckets any thrown error. Unknown errors land in GENERIC, so
+             * nothing under the hood ever leaks to the user.
+             */
+            fun classify(error: Throwable): ErrorKind = when (error) {
+                is TmdbException.Network -> OFFLINE
+                is TmdbException.Http, is TmdbException.Decoding -> SERVER
+                else -> GENERIC
+            }
+        }
+    }
+
+    /** A failed request the banner can retry. */
+    data class BannerError(val kind: ErrorKind, val operation: Operation) {
+        sealed interface Operation {
+            data object Load : Operation
+            data class Search(val query: String) : Operation
+        }
+    }
 
     sealed interface LoadState {
         data object Idle : LoadState
         data object Loading : LoadState
         data object Loaded : LoadState
-        data class Failed(val message: String) : LoadState
+        data class Failed(val kind: ErrorKind) : LoadState
     }
 
     sealed interface SearchState {
@@ -35,7 +62,7 @@ class MovieListViewModel(
         data object Searching : SearchState
         data object Results : SearchState
         data class NoResults(val query: String) : SearchState
-        data class Failed(val message: String) : SearchState
+        data class Failed(val kind: ErrorKind) : SearchState
     }
 
     private val _movies = MutableStateFlow<List<Movie>>(emptyList())
@@ -61,11 +88,11 @@ class MovieListViewModel(
     val isOnline: StateFlow<Boolean> = _isOnline.asStateFlow()
 
     /**
-     * A transient failure message shown as a banner over an already-loaded
-     * list (e.g. a failed refresh). Auto-clears after bannerDurationMillis.
+     * The failed request currently shown as a red banner. Persists until
+     * the user retries successfully or a later request succeeds.
      */
-    private val _bannerMessage = MutableStateFlow<String?>(null)
-    val bannerMessage: StateFlow<String?> = _bannerMessage.asStateFlow()
+    private val _banner = MutableStateFlow<BannerError?>(null)
+    val banner: StateFlow<BannerError?> = _banner.asStateFlow()
 
     /**
      * Snapshots of favorited items, newest first, persisted as JSON — so the
@@ -75,8 +102,6 @@ class MovieListViewModel(
      */
     private val _favoriteItems = MutableStateFlow<List<MediaItem>>(emptyList())
     val favoriteItems: StateFlow<List<MediaItem>> = _favoriteItems.asStateFlow()
-
-    private var bannerDismissJob: Job? = null
 
     init {
         viewModelScope.launch {
@@ -104,13 +129,14 @@ class MovieListViewModel(
             try {
                 _movies.value = repository.discoverMovies()
                 _state.value = LoadState.Loaded
+                _banner.value = null
+            } catch (e: CancellationException) {
+                throw e
             } catch (e: Exception) {
-                val message = e.message ?: "Something went wrong."
-                if (_movies.value.isEmpty()) {
-                    _state.value = LoadState.Failed(message)
-                } else {
-                    showTransientError(message)
-                }
+                val kind = ErrorKind.classify(e)
+                _state.value =
+                    if (_movies.value.isEmpty()) LoadState.Failed(kind) else LoadState.Loaded
+                _banner.value = BannerError(kind, BannerError.Operation.Load)
             }
         }
     }
@@ -125,9 +151,26 @@ class MovieListViewModel(
                 _searchResults.value = results
                 _searchState.value =
                     if (results.isEmpty()) SearchState.NoResults(query) else SearchState.Results
+                _banner.value = null
+            } catch (e: CancellationException) {
+                throw e
             } catch (e: Exception) {
+                val kind = ErrorKind.classify(e)
                 _searchResults.value = emptyList()
-                _searchState.value = SearchState.Failed(e.message ?: "Something went wrong.")
+                _searchState.value = SearchState.Failed(kind)
+                _banner.value = BannerError(kind, BannerError.Operation.Search(query))
+            }
+        }
+    }
+
+    /** Re-runs whichever request the banner is reporting. */
+    fun retryBanner() {
+        when (val operation = _banner.value?.operation) {
+            null -> Unit
+            BannerError.Operation.Load -> loadMovies()
+            is BannerError.Operation.Search -> {
+                _searchQuery.value = operation.query
+                search()
             }
         }
     }
@@ -171,13 +214,13 @@ class MovieListViewModel(
     sealed interface DetailsLoadState {
         data object Loading : DetailsLoadState
         data class Loaded(val details: MovieDetails) : DetailsLoadState
-        data class Failed(val message: String) : DetailsLoadState
+        data class Failed(val kind: ErrorKind) : DetailsLoadState
     }
 
     sealed interface TvDetailsLoadState {
         data object Loading : TvDetailsLoadState
         data class Loaded(val details: TvShowDetails) : TvDetailsLoadState
-        data class Failed(val message: String) : TvDetailsLoadState
+        data class Failed(val kind: ErrorKind) : TvDetailsLoadState
     }
 
     /**
@@ -188,16 +231,20 @@ class MovieListViewModel(
     suspend fun fetchDetails(movie: Movie): DetailsLoadState =
         try {
             DetailsLoadState.Loaded(repository.movieDetails(movie.id))
+        } catch (e: CancellationException) {
+            throw e
         } catch (e: Exception) {
-            DetailsLoadState.Failed(e.message ?: "Something went wrong.")
+            DetailsLoadState.Failed(ErrorKind.classify(e))
         }
 
     /** Fetches series details (with credits) for a tapped TV show. */
     suspend fun fetchDetails(show: TvShow): TvDetailsLoadState =
         try {
             TvDetailsLoadState.Loaded(repository.tvShowDetails(show.id))
+        } catch (e: CancellationException) {
+            throw e
         } catch (e: Exception) {
-            TvDetailsLoadState.Failed(e.message ?: "Something went wrong.")
+            TvDetailsLoadState.Failed(ErrorKind.classify(e))
         }
 
     // Navigation carries ids; detail destinations resolve them against the
@@ -214,12 +261,4 @@ class MovieListViewModel(
             (it as? MediaItem.TvItem)?.show?.takeIf { show -> show.id == id }
         }
 
-    private fun showTransientError(message: String) {
-        bannerDismissJob?.cancel()
-        _bannerMessage.value = message
-        bannerDismissJob = viewModelScope.launch {
-            delay(bannerDurationMillis)
-            _bannerMessage.value = null
-        }
-    }
 }

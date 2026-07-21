@@ -23,6 +23,7 @@ import androidx.compose.material.icons.filled.Star
 import androidx.compose.material.icons.filled.Warning
 import androidx.compose.material3.Button
 import androidx.compose.material3.CircularProgressIndicator
+import androidx.compose.material3.TextButton
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
@@ -33,6 +34,7 @@ import androidx.compose.material3.TopAppBar
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
@@ -40,6 +42,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.layout.ContentScale
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.tooling.preview.Preview
@@ -47,6 +50,7 @@ import androidx.compose.ui.unit.dp
 import android.content.res.Configuration
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import coil3.compose.AsyncImage
+import com.curiousbeagle.android.themoviedbkotlin.R
 import com.curiousbeagle.android.themoviedbkotlin.data.CastMember
 import com.curiousbeagle.android.themoviedbkotlin.data.MediaItem
 import com.curiousbeagle.android.themoviedbkotlin.data.Movie
@@ -56,6 +60,7 @@ import com.curiousbeagle.android.themoviedbkotlin.data.TvShowDetails
 import com.curiousbeagle.android.themoviedbkotlin.ui.theme.TheMovieDBKotlinTheme
 import com.curiousbeagle.android.themoviedbkotlin.ui.movielist.MovieListViewModel
 import com.curiousbeagle.android.themoviedbkotlin.ui.movielist.MovieListViewModel.DetailsLoadState
+import com.curiousbeagle.android.themoviedbkotlin.ui.movielist.errorMessage
 import com.curiousbeagle.android.themoviedbkotlin.ui.movielist.MovieListViewModel.TvDetailsLoadState
 import java.time.LocalDate
 import java.time.format.DateTimeFormatter
@@ -73,7 +78,9 @@ fun MovieDetailScreen(
     onBack: () -> Unit,
 ) {
     var detailsState by remember { mutableStateOf<DetailsLoadState>(DetailsLoadState.Loading) }
-    LaunchedEffect(movie.id) {
+    var attempt by remember { mutableIntStateOf(0) }
+    LaunchedEffect(movie.id, attempt) {
+        detailsState = DetailsLoadState.Loading
         detailsState = viewModel.fetchDetails(movie)
     }
     val favorites by viewModel.favoriteItems.collectAsStateWithLifecycle()
@@ -84,6 +91,7 @@ fun MovieDetailScreen(
         detailsState = detailsState,
         isFavorite = favorites.any { it.id == item.id },
         onToggleFavorite = { viewModel.toggleFavorite(item) },
+        onRetryCredits = { attempt++ },
         onBack = onBack,
     )
 }
@@ -95,6 +103,7 @@ fun MovieDetailScreen(
     detailsState: DetailsLoadState,
     isFavorite: Boolean,
     onToggleFavorite: () -> Unit = {},
+    onRetryCredits: () -> Unit = {},
     onBack: () -> Unit = {},
 ) {
     // Prefer the details response's backdrop (it can exist when the list
@@ -116,9 +125,9 @@ fun MovieDetailScreen(
         OverviewSection(movie.overview)
         when (val state = detailsState) {
             DetailsLoadState.Loading -> CreditsLoading()
-            is DetailsLoadState.Failed -> CreditsFailed(state.message)
+            is DetailsLoadState.Failed -> CreditsFailed(state.kind, onRetryCredits)
             is DetailsLoadState.Loaded -> {
-                state.details.director?.let { NamesSection("Director", it) }
+                state.details.director?.let { NamesSection(stringResource(R.string.director), it) }
                 CastRail(state.details.topCast)
             }
         }
@@ -133,7 +142,9 @@ fun TvShowDetailScreen(
     onBack: () -> Unit,
 ) {
     var detailsState by remember { mutableStateOf<TvDetailsLoadState>(TvDetailsLoadState.Loading) }
-    LaunchedEffect(show.id) {
+    var attempt by remember { mutableIntStateOf(0) }
+    LaunchedEffect(show.id, attempt) {
+        detailsState = TvDetailsLoadState.Loading
         detailsState = viewModel.fetchDetails(show)
     }
     val favorites by viewModel.favoriteItems.collectAsStateWithLifecycle()
@@ -144,6 +155,7 @@ fun TvShowDetailScreen(
         detailsState = detailsState,
         isFavorite = favorites.any { it.id == item.id },
         onToggleFavorite = { viewModel.toggleFavorite(item) },
+        onRetryCredits = { attempt++ },
         onBack = onBack,
     )
 }
@@ -155,6 +167,7 @@ fun TvShowDetailScreen(
     detailsState: TvDetailsLoadState,
     isFavorite: Boolean,
     onToggleFavorite: () -> Unit = {},
+    onRetryCredits: () -> Unit = {},
     onBack: () -> Unit = {},
 ) {
     val loaded = detailsState as? TvDetailsLoadState.Loaded
@@ -182,9 +195,9 @@ fun TvShowDetailScreen(
         OverviewSection(show.overview)
         when (val state = detailsState) {
             TvDetailsLoadState.Loading -> CreditsLoading()
-            is TvDetailsLoadState.Failed -> CreditsFailed(state.message)
+            is TvDetailsLoadState.Failed -> CreditsFailed(state.kind, onRetryCredits)
             is TvDetailsLoadState.Loaded -> {
-                state.details.creators?.let { NamesSection("Created By", it) }
+                state.details.creators?.let { NamesSection(stringResource(R.string.created_by), it) }
                 CastRail(state.details.topCast)
             }
         }
@@ -205,7 +218,9 @@ private fun FavoriteButton(isFavorite: Boolean, onToggle: () -> Unit) {
             modifier = Modifier.size(18.dp),
         )
         Text(
-            text = if (isFavorite) "Remove from Favorites" else "Add to Favorites",
+            text = stringResource(
+                if (isFavorite) R.string.remove_from_favorites else R.string.add_to_favorites
+            ),
             modifier = Modifier.padding(start = 8.dp),
         )
     }
@@ -224,7 +239,10 @@ private fun DetailScaffold(
                 title = { Text(title, maxLines = 1) },
                 navigationIcon = {
                     IconButton(onClick = onBack) {
-                        Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = "Back")
+                        Icon(
+                            Icons.AutoMirrored.Filled.ArrowBack,
+                            contentDescription = stringResource(R.string.back),
+                        )
                     }
                 },
             )
@@ -328,9 +346,9 @@ private fun OverviewSection(overview: String) {
         modifier = Modifier.padding(horizontal = 16.dp),
         verticalArrangement = Arrangement.spacedBy(4.dp),
     ) {
-        Text("Overview", style = MaterialTheme.typography.titleMedium)
+        Text(stringResource(R.string.overview), style = MaterialTheme.typography.titleMedium)
         Text(
-            text = overview.ifEmpty { "No overview available." },
+            text = if (overview.isEmpty()) stringResource(R.string.no_overview) else overview,
             style = MaterialTheme.typography.bodyMedium,
         )
     }
@@ -355,7 +373,7 @@ private fun CreditsLoading() {
     ) {
         CircularProgressIndicator(modifier = Modifier.size(24.dp))
         Text(
-            text = "Loading credits…",
+            text = stringResource(R.string.loading_credits),
             style = MaterialTheme.typography.bodyMedium,
             modifier = Modifier.padding(start = 8.dp),
         )
@@ -363,7 +381,7 @@ private fun CreditsLoading() {
 }
 
 @Composable
-private fun CreditsFailed(message: String) {
+private fun CreditsFailed(kind: MovieListViewModel.ErrorKind, onRetry: () -> Unit) {
     Row(
         modifier = Modifier.padding(horizontal = 16.dp),
         horizontalArrangement = Arrangement.spacedBy(6.dp),
@@ -376,10 +394,14 @@ private fun CreditsFailed(message: String) {
             tint = MaterialTheme.colorScheme.onSurfaceVariant,
         )
         Text(
-            text = message,
+            text = errorMessage(kind),
             style = MaterialTheme.typography.bodySmall,
             color = MaterialTheme.colorScheme.onSurfaceVariant,
+            modifier = Modifier.weight(1f),
         )
+        TextButton(onClick = onRetry) {
+            Text(stringResource(R.string.try_again), style = MaterialTheme.typography.labelMedium)
+        }
     }
 }
 
@@ -388,7 +410,7 @@ private fun CastRail(cast: List<CastMember>) {
     if (cast.isEmpty()) return
     Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
         Text(
-            "Cast",
+            stringResource(R.string.cast),
             style = MaterialTheme.typography.titleMedium,
             modifier = Modifier.padding(horizontal = 16.dp),
         )

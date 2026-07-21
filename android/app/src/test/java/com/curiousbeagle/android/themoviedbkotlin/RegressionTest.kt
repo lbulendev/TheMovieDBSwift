@@ -8,12 +8,12 @@ import com.curiousbeagle.android.themoviedbkotlin.data.MultiSearchResponse
 import com.curiousbeagle.android.themoviedbkotlin.data.TmdbClient
 import com.curiousbeagle.android.themoviedbkotlin.data.TmdbException
 import com.curiousbeagle.android.themoviedbkotlin.data.TvShow
+import com.curiousbeagle.android.themoviedbkotlin.ui.movielist.MovieListViewModel.BannerError
+import com.curiousbeagle.android.themoviedbkotlin.ui.movielist.MovieListViewModel.ErrorKind
 import com.curiousbeagle.android.themoviedbkotlin.ui.movielist.MovieListViewModel.LoadState
 import com.curiousbeagle.android.themoviedbkotlin.ui.movielist.MovieListViewModel.SearchState
 import kotlinx.coroutines.ExperimentalCoroutinesApi
-import kotlinx.coroutines.test.advanceTimeBy
 import kotlinx.coroutines.test.advanceUntilIdle
-import kotlinx.coroutines.test.runCurrent
 import kotlinx.coroutines.test.runTest
 import okhttp3.mockwebserver.MockResponse
 import okhttp3.mockwebserver.MockWebServer
@@ -200,21 +200,20 @@ class RegressionTest {
     @ExtendWith(MainDispatcherExtension::class)
     inner class ViewModel {
         @Test
-        fun `a failed initial load reaches Failed with a message, movies untouched`() = runTest {
+        fun `a failed initial load reaches Failed with a friendly category, movies untouched`() = runTest {
             val viewModel = makeViewModel { throw httpException(500) }
 
             viewModel.loadMovies()
             advanceUntilIdle()
 
-            val failed = assertInstanceOf(LoadState.Failed::class.java, viewModel.state.value)
-            assertTrue(failed.message.isNotEmpty())
+            assertEquals(LoadState.Failed(ErrorKind.SERVER), viewModel.state.value)
             assertTrue(viewModel.movies.value.isEmpty())
         }
 
         // A failed refresh used to flip state to Failed on iOS, hiding an
         // already-loaded list behind the full-screen error view.
         @Test
-        fun `a failed refresh keeps the loaded list and raises a banner`() = runTest {
+        fun `a failed refresh keeps the loaded list and raises a retryable banner`() = runTest {
             var shouldFail = false
             val viewModel = makeViewModel { path ->
                 if (shouldFail) throw httpException(500)
@@ -224,37 +223,66 @@ class RegressionTest {
             viewModel.loadMovies()
             advanceUntilIdle()
             assertEquals(LoadState.Loaded, viewModel.state.value)
-            assertNull(viewModel.bannerMessage.value)
+            assertNull(viewModel.banner.value)
 
             shouldFail = true
             viewModel.loadMovies()
-            // runCurrent, not advanceUntilIdle: advancing virtual time would
-            // also run the banner's auto-dismiss delay and clear it again.
-            runCurrent()
+            advanceUntilIdle()
 
             assertEquals(LoadState.Loaded, viewModel.state.value)
             assertEquals(2, viewModel.movies.value.size)
-            assertNotNull(viewModel.bannerMessage.value)
+            assertEquals(
+                BannerError(ErrorKind.SERVER, BannerError.Operation.Load),
+                viewModel.banner.value,
+            )
         }
 
         @Test
-        fun `the failure banner clears itself after its duration`() = runTest {
-            var shouldFail = false
-            val viewModel = makeViewModel(bannerDurationMillis = 50) { path ->
+        fun `retrying from the banner re-runs the request and clears it`() = runTest {
+            var shouldFail = true
+            val viewModel = makeViewModel { path ->
                 if (shouldFail) throw httpException(500)
                 TestFixtures.discoverResponse
             }
 
             viewModel.loadMovies()
             advanceUntilIdle()
-            shouldFail = true
-            viewModel.loadMovies()
-            runCurrent()
-            assertNotNull(viewModel.bannerMessage.value)
+            assertEquals(LoadState.Failed(ErrorKind.SERVER), viewModel.state.value)
+            assertNotNull(viewModel.banner.value)
 
-            advanceTimeBy(500)
-            runCurrent()
-            assertNull(viewModel.bannerMessage.value)
+            shouldFail = false
+            viewModel.retryBanner()
+            advanceUntilIdle()
+
+            assertNull(viewModel.banner.value)
+            assertEquals(LoadState.Loaded, viewModel.state.value)
+            assertEquals(2, viewModel.movies.value.size)
+        }
+
+        // Connectivity failures must read as "no network", not as a server
+        // problem — and raw error text must never reach a state.
+        @Test
+        fun `connectivity failures classify as the offline category`() = runTest {
+            val viewModel = makeViewModel { throw java.io.IOException("socket closed") }
+
+            viewModel.loadMovies()
+            advanceUntilIdle()
+
+            assertEquals(LoadState.Failed(ErrorKind.OFFLINE), viewModel.state.value)
+            assertEquals(ErrorKind.OFFLINE, viewModel.banner.value?.kind)
+        }
+
+        // Anything unrecognized buckets into GENERIC — the catch-all that
+        // keeps under-the-hood errors off the screen.
+        @Test
+        fun `unknown errors classify as the generic category`() = runTest {
+            val viewModel = makeViewModel { throw IllegalStateException("mystery") }
+
+            viewModel.loadMovies()
+            advanceUntilIdle()
+
+            assertEquals(LoadState.Failed(ErrorKind.GENERIC), viewModel.state.value)
+            assertEquals(ErrorKind.GENERIC, viewModel.banner.value?.kind)
         }
 
         @Test
@@ -288,7 +316,11 @@ class RegressionTest {
             viewModel.search()
             advanceUntilIdle()
 
-            assertInstanceOf(SearchState.Failed::class.java, viewModel.searchState.value)
+            assertEquals(SearchState.Failed(ErrorKind.SERVER), viewModel.searchState.value)
+            assertEquals(
+                BannerError(ErrorKind.SERVER, BannerError.Operation.Search("Matrix")),
+                viewModel.banner.value,
+            )
             assertEquals(LoadState.Loaded, viewModel.state.value)
             assertEquals(2, viewModel.movies.value.size)
         }
@@ -304,11 +336,10 @@ class RegressionTest {
 
             val state = viewModel.fetchDetails(viewModel.movies.value.first())
 
-            val failed = assertInstanceOf(
-                com.curiousbeagle.android.themoviedbkotlin.ui.movielist.MovieListViewModel.DetailsLoadState.Failed::class.java,
+            assertEquals(
+                com.curiousbeagle.android.themoviedbkotlin.ui.movielist.MovieListViewModel.DetailsLoadState.Failed(ErrorKind.SERVER),
                 state,
             )
-            assertTrue(failed.message.isNotEmpty())
             assertEquals(LoadState.Loaded, viewModel.state.value)
             assertEquals(2, viewModel.movies.value.size)
         }
@@ -326,11 +357,10 @@ class RegressionTest {
                 com.curiousbeagle.android.themoviedbkotlin.data.TvShow.sample
             )
 
-            val failed = assertInstanceOf(
-                com.curiousbeagle.android.themoviedbkotlin.ui.movielist.MovieListViewModel.TvDetailsLoadState.Failed::class.java,
+            assertEquals(
+                com.curiousbeagle.android.themoviedbkotlin.ui.movielist.MovieListViewModel.TvDetailsLoadState.Failed(ErrorKind.SERVER),
                 state,
             )
-            assertTrue(failed.message.isNotEmpty())
             assertEquals(LoadState.Loaded, viewModel.state.value)
             assertEquals(2, viewModel.movies.value.size)
         }

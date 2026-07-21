@@ -65,7 +65,6 @@ fun makeFavoritesStore(): FavoritesStore = FavoritesStore(InMemoryPreferencesDat
 
 /** Builds a view model on a fake API; defaults serve the standard fixtures. */
 fun makeViewModel(
-    bannerDurationMillis: Long = 3_000,
     favoritesStore: FavoritesStore = makeFavoritesStore(),
     respond: (path: String) -> String = { path ->
         if (path == "search/multi") TestFixtures.multiSearchResponse
@@ -75,7 +74,6 @@ fun makeViewModel(
     MovieListViewModel(
         repository = MovieRepository(FakeTmdbApi(respond)),
         favoritesStore = favoritesStore,
-        bannerDurationMillis = bannerDurationMillis,
     )
 
 /** A retrofit HttpException carrying the given status, as the live stack throws. */

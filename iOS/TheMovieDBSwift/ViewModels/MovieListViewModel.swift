@@ -12,11 +12,54 @@ import Observation
 @MainActor
 @Observable
 final class MovieListViewModel {
+    /// The user-presentable category of a failure. The UI maps each case to
+    /// a localized message; raw transport errors never reach the screen.
+    enum UserErrorKind: Equatable, Sendable {
+        case offline
+        case server
+        case generic
+
+        /// Buckets any thrown error. Unknown errors land in .generic, so
+        /// nothing under the hood ever leaks to the user.
+        static func classify(_ error: any Error) -> UserErrorKind {
+            if let urlError = error as? URLError {
+                switch urlError.code {
+                case .notConnectedToInternet, .networkConnectionLost, .dataNotAllowed,
+                     .internationalRoamingOff, .timedOut, .cannotConnectToHost,
+                     .cannotFindHost, .dnsLookupFailed:
+                    return .offline
+                default:
+                    return .generic
+                }
+            }
+            if let networkError = error as? NetworkError {
+                switch networkError {
+                case .httpError, .invalidResponse, .decodingFailed:
+                    return .server
+                case .invalidURL:
+                    return .generic
+                }
+            }
+            return .generic
+        }
+    }
+
+    /// A failed request the banner can retry.
+    struct FailedRequest: Equatable, Sendable {
+        enum Operation: Equatable, Sendable {
+            case load
+            case search(query: String)
+        }
+
+        let kind: UserErrorKind
+        let operation: Operation
+    }
+
     enum LoadState: Equatable {
         case idle
         case loading
         case loaded
-        case failed(message: String)
+        case failed(kind: UserErrorKind)
     }
 
     enum SearchState: Equatable {
@@ -25,7 +68,7 @@ final class MovieListViewModel {
         case searching
         case results
         case noResults(query: String)
-        case failed(message: String)
+        case failed(kind: UserErrorKind)
     }
 
     private(set) var movies: [Movie] = []
@@ -56,14 +99,12 @@ final class MovieListViewModel {
     /// layer); searching is disabled while offline.
     private(set) var isOnline = true
 
-    /// A transient failure message shown as a banner over an already-loaded
-    /// list (e.g. a failed refresh). Auto-clears after `bannerDuration`.
-    private(set) var bannerMessage: String?
+    /// The failed request currently shown as a red banner. Persists until
+    /// the user retries successfully or a later request succeeds.
+    private(set) var banner: FailedRequest?
 
     private let client: MovieClient
     private let defaults: UserDefaults
-    private let bannerDuration: Duration
-    @ObservationIgnored private var bannerDismissTask: Task<Void, Never>?
     private static let favoritesKey = "favoriteItemsV2"
     private static let legacyIDsKey = "favoriteLegacyIDs"
     private static let legacyMediaIDsKey = "favoriteMediaIDs"
@@ -71,12 +112,10 @@ final class MovieListViewModel {
 
     init(
         client: MovieClient,
-        defaults: UserDefaults = .standard,
-        bannerDuration: Duration = .seconds(3)
+        defaults: UserDefaults = .standard
     ) {
         self.client = client
         self.defaults = defaults
-        self.bannerDuration = bannerDuration
 
         if let data = defaults.data(forKey: Self.favoritesKey),
            let items = try? JSONDecoder().decode([MediaItem].self, from: data) {
@@ -108,23 +147,29 @@ final class MovieListViewModel {
         do {
             movies = try await client.discoverMovies()
             state = .loaded
+            banner = nil
             hydrateLegacyFavorites(from: movies.map { .movie($0) })
         } catch {
+            let kind = UserErrorKind.classify(error)
             if movies.isEmpty {
-                state = .failed(message: error.localizedDescription)
+                state = .failed(kind: kind)
             } else {
-                showTransientError(error.localizedDescription)
+                // A failed refresh keeps the loaded list visible.
+                state = .loaded
             }
+            banner = FailedRequest(kind: kind, operation: .load)
         }
     }
 
-    private func showTransientError(_ message: String) {
-        bannerDismissTask?.cancel()
-        bannerMessage = message
-        bannerDismissTask = Task { [weak self, bannerDuration] in
-            try? await Task.sleep(for: bannerDuration)
-            guard !Task.isCancelled else { return }
-            self?.bannerMessage = nil
+    /// Re-runs whichever request the banner is reporting.
+    func retryBanner() async {
+        guard let banner else { return }
+        switch banner.operation {
+        case .load:
+            await loadMovies()
+        case .search(let query):
+            searchQuery = query
+            await search()
         }
     }
 
@@ -148,10 +193,13 @@ final class MovieListViewModel {
             let results = try await MediaSearchService(client: client).search(query: query)
             searchResults = results
             searchState = results.isEmpty ? .noResults(query: query) : .results
+            banner = nil
             hydrateLegacyFavorites(from: results)
         } catch {
+            let kind = UserErrorKind.classify(error)
             searchResults = []
-            searchState = .failed(message: error.localizedDescription)
+            searchState = .failed(kind: kind)
+            banner = FailedRequest(kind: kind, operation: .search(query: query))
         }
     }
 
@@ -171,13 +219,13 @@ final class MovieListViewModel {
     enum DetailsLoadState: Equatable {
         case loading
         case loaded(MovieDetails)
-        case failed(message: String)
+        case failed(kind: UserErrorKind)
     }
 
     enum TVDetailsLoadState: Equatable {
         case loading
         case loaded(TVShowDetails)
-        case failed(message: String)
+        case failed(kind: UserErrorKind)
     }
 
     /// Fetches full details (with credits) for a tapped movie. Returned
@@ -187,7 +235,7 @@ final class MovieListViewModel {
         do {
             return .loaded(try await client.movieDetails(id: movie.id))
         } catch {
-            return .failed(message: error.localizedDescription)
+            return .failed(kind: UserErrorKind.classify(error))
         }
     }
 
@@ -196,7 +244,7 @@ final class MovieListViewModel {
         do {
             return .loaded(try await client.tvShowDetails(id: show.id))
         } catch {
-            return .failed(message: error.localizedDescription)
+            return .failed(kind: UserErrorKind.classify(error))
         }
     }
 

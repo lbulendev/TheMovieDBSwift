@@ -16,9 +16,12 @@ struct FavoritesView: View {
             Group {
                 if viewModel.favoriteItems.isEmpty {
                     ContentUnavailableView(
-                        "No Favorites Yet",
+                        String(localized: "no_favorites_title", defaultValue: "No Favorites Yet"),
                         systemImage: "heart",
-                        description: Text("Tap “Add to Favorites” on a movie or show to see it here.")
+                        description: Text(String(
+                            localized: "no_favorites_message",
+                            defaultValue: "Tap “Add to Favorites” on a movie or show to see it here."
+                        ))
                     )
                 } else {
                     List(viewModel.favoriteItems) { item in
@@ -29,7 +32,7 @@ struct FavoritesView: View {
                     .listStyle(.plain)
                 }
             }
-            .navigationTitle("Favorites")
+            .navigationTitle(Text(String(localized: "favorites_title", defaultValue: "Favorites")))
             .navigationDestination(for: MediaItem.self) { item in
                 switch item {
                 case .movie(let movie):

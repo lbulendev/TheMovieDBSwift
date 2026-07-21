@@ -33,6 +33,7 @@ import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
 import androidx.compose.material3.TopAppBar
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
@@ -41,11 +42,13 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalFocusManager
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.tooling.preview.Devices
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import com.curiousbeagle.android.themoviedbkotlin.R
 import com.curiousbeagle.android.themoviedbkotlin.data.MediaItem
 import com.curiousbeagle.android.themoviedbkotlin.data.Movie
 import com.curiousbeagle.android.themoviedbkotlin.data.NetworkMonitor
@@ -71,7 +74,7 @@ fun MovieListScreen(
     val movies by viewModel.movies.collectAsStateWithLifecycle()
     val searchResults by viewModel.searchResults.collectAsStateWithLifecycle()
     val isOnline by viewModel.isOnline.collectAsStateWithLifecycle()
-    val bannerMessage by viewModel.bannerMessage.collectAsStateWithLifecycle()
+    val banner by viewModel.banner.collectAsStateWithLifecycle()
 
     val context = LocalContext.current
     LaunchedEffect(Unit) {
@@ -88,11 +91,11 @@ fun MovieListScreen(
         movies = movies,
         searchResults = searchResults,
         isOnline = isOnline,
-        bannerMessage = bannerMessage,
+        banner = banner,
         onQueryChange = viewModel::onQueryChange,
         onSearch = viewModel::search,
         onClearSearch = viewModel::clearSearch,
-        onRetryLoad = viewModel::loadMovies,
+        onRetryBanner = viewModel::retryBanner,
         onItemClick = onItemClick,
     )
 }
@@ -107,11 +110,11 @@ fun MovieListScreen(
     movies: List<Movie>,
     searchResults: List<MediaItem>,
     isOnline: Boolean,
-    bannerMessage: String? = null,
+    banner: MovieListViewModel.BannerError? = null,
     onQueryChange: (String) -> Unit = {},
     onSearch: () -> Unit = {},
     onClearSearch: () -> Unit = {},
-    onRetryLoad: () -> Unit = {},
+    onRetryBanner: () -> Unit = {},
     onItemClick: (MediaItem) -> Unit = {},
 ) {
     val canSearch = isOnline && searchQuery.isNotBlank()
@@ -126,7 +129,12 @@ fun MovieListScreen(
     Scaffold(
         topBar = {
             TopAppBar(title = {
-                Text(if (searchState == SearchState.Idle) "Popular Movies" else "Search")
+                Text(
+                    stringResource(
+                        if (searchState == SearchState.Idle) R.string.popular_movies_title
+                        else R.string.search_title
+                    )
+                )
             })
         },
     ) { innerPadding ->
@@ -140,34 +148,35 @@ fun MovieListScreen(
                     onClear = onClearSearch,
                 )
                 when (searchState) {
-                    SearchState.Idle -> PopularContent(state, movies, onRetryLoad, onItemClick)
-                    SearchState.Searching -> LoadingIndicator("Searching…")
+                    SearchState.Idle -> PopularContent(state, movies, onItemClick)
+                    SearchState.Searching -> LoadingIndicator(stringResource(R.string.searching))
                     SearchState.Results -> MediaList(searchResults, onItemClick)
 
                     is SearchState.NoResults -> StatusMessage(
-                        title = "No Results Found",
-                        message = "No results found in search for “${searchState.query}”.",
+                        title = stringResource(R.string.no_results_title),
+                        message = stringResource(R.string.no_results_message, searchState.query),
                     ) {
-                        Button(onClick = onClearSearch) { Text("Back to Popular Movies") }
-                        OutlinedButton(onClick = onClearSearch) { Text("New Search") }
+                        Button(onClick = onClearSearch) { Text(stringResource(R.string.back_to_popular)) }
+                        OutlinedButton(onClick = onClearSearch) { Text(stringResource(R.string.new_search)) }
                     }
 
+                    // The banner above carries the message and Retry; this is
+                    // the neutral backdrop plus a way back to browsing.
                     is SearchState.Failed -> StatusMessage(
-                        title = "Search Failed",
-                        message = searchState.message,
+                        title = stringResource(R.string.search_failed_title),
+                        message = errorMessage(searchState.kind),
                     ) {
-                        Button(onClick = ::startSearch, enabled = canSearch) { Text("Try Again") }
-                        OutlinedButton(onClick = onClearSearch) { Text("Back to Popular Movies") }
+                        OutlinedButton(onClick = onClearSearch) { Text(stringResource(R.string.back_to_popular)) }
                     }
                 }
             }
             AnimatedVisibility(
-                visible = bannerMessage != null,
+                visible = banner != null,
                 modifier = Modifier.align(Alignment.TopCenter),
                 enter = slideInVertically { -it } + fadeIn(),
                 exit = slideOutVertically { -it } + fadeOut(),
             ) {
-                bannerMessage?.let { ErrorBanner(it) }
+                banner?.let { ErrorBanner(it.kind, onRetryBanner) }
             }
         }
     }
@@ -193,13 +202,13 @@ fun FavoritesScreen(
     onItemClick: (MediaItem) -> Unit = {},
 ) {
     Scaffold(
-        topBar = { TopAppBar(title = { Text("Favorites") }) },
+        topBar = { TopAppBar(title = { Text(stringResource(R.string.favorites_title)) }) },
     ) { innerPadding ->
         Box(modifier = Modifier.padding(innerPadding).fillMaxSize()) {
             if (favorites.isEmpty()) {
                 StatusMessage(
-                    title = "No Favorites Yet",
-                    message = "Favorite a movie or TV show from its detail screen and it will show up here.",
+                    title = stringResource(R.string.no_favorites_title),
+                    message = stringResource(R.string.no_favorites_message),
                 ) {}
             } else {
                 LazyColumn(modifier = Modifier.fillMaxSize()) {
@@ -232,12 +241,12 @@ private fun SearchBar(
             value = query,
             onValueChange = onQueryChange,
             modifier = Modifier.weight(1f),
-            placeholder = { Text("Search movies") },
+            placeholder = { Text(stringResource(R.string.search_placeholder)) },
             leadingIcon = { Icon(Icons.Filled.Search, contentDescription = null) },
             trailingIcon = {
                 if (query.isNotEmpty()) {
                     IconButton(onClick = onClear) {
-                        Icon(Icons.Filled.Close, contentDescription = "Clear search")
+                        Icon(Icons.Filled.Close, contentDescription = stringResource(R.string.clear_search))
                     }
                 }
             },
@@ -246,7 +255,7 @@ private fun SearchBar(
             keyboardActions = KeyboardActions(onSearch = { onSearch() }),
         )
         Button(onClick = onSearch, enabled = canSearch) {
-            Text("Search")
+            Text(stringResource(R.string.search_button))
         }
     }
 }
@@ -255,21 +264,32 @@ private fun SearchBar(
 private fun PopularContent(
     state: LoadState,
     movies: List<Movie>,
-    onRetryLoad: () -> Unit,
     onItemClick: (MediaItem) -> Unit,
 ) {
     when (state) {
-        LoadState.Idle, LoadState.Loading -> LoadingIndicator("Loading movies…")
+        LoadState.Idle, LoadState.Loading -> LoadingIndicator(stringResource(R.string.loading_movies))
+        // The banner above carries the message and Retry.
         is LoadState.Failed -> StatusMessage(
-            title = "Couldn't Load Movies",
-            message = state.message,
-        ) {
-            Button(onClick = onRetryLoad) { Text("Retry") }
-        }
+            title = stringResource(R.string.load_failed_title),
+            message = errorMessage(state.kind),
+        ) {}
 
         LoadState.Loaded -> MediaList(movies.map(MediaItem::MovieItem), onItemClick)
     }
 }
+
+/**
+ * Maps error categories to the localized copy users see. Raw error text
+ * never renders; every failure funnels through one of these three strings.
+ */
+@Composable
+fun errorMessage(kind: MovieListViewModel.ErrorKind): String = stringResource(
+    when (kind) {
+        MovieListViewModel.ErrorKind.OFFLINE -> R.string.error_offline
+        MovieListViewModel.ErrorKind.SERVER -> R.string.error_server
+        MovieListViewModel.ErrorKind.GENERIC -> R.string.error_generic
+    }
+)
 
 @Composable
 private fun MediaList(items: List<MediaItem>, onItemClick: (MediaItem) -> Unit) {
@@ -320,11 +340,12 @@ private fun StatusMessage(
 }
 
 /**
- * A transient failure notice shown over content that is still valid —
- * the list stays put; only the banner comes and goes.
+ * The single error surface: a red banner with the friendly message and a
+ * Retry button that re-runs the failed request. Persists until retried
+ * successfully or a later request succeeds.
  */
 @Composable
-private fun ErrorBanner(message: String) {
+private fun ErrorBanner(kind: MovieListViewModel.ErrorKind, onRetry: () -> Unit) {
     Surface(
         color = MaterialTheme.colorScheme.error,
         shape = MaterialTheme.shapes.medium,
@@ -333,7 +354,7 @@ private fun ErrorBanner(message: String) {
             .padding(horizontal = 16.dp, vertical = 8.dp),
     ) {
         Row(
-            modifier = Modifier.padding(horizontal = 16.dp, vertical = 10.dp),
+            modifier = Modifier.padding(start = 16.dp, end = 4.dp, top = 2.dp, bottom = 2.dp),
             horizontalArrangement = Arrangement.spacedBy(8.dp),
             verticalAlignment = Alignment.CenterVertically,
         ) {
@@ -343,10 +364,18 @@ private fun ErrorBanner(message: String) {
                 tint = MaterialTheme.colorScheme.onError,
             )
             Text(
-                text = message,
+                text = errorMessage(kind),
                 style = MaterialTheme.typography.labelLarge,
                 color = MaterialTheme.colorScheme.onError,
+                modifier = Modifier.weight(1f),
             )
+            TextButton(onClick = onRetry) {
+                Text(
+                    text = stringResource(R.string.retry),
+                    color = MaterialTheme.colorScheme.onError,
+                    style = MaterialTheme.typography.labelLarge,
+                )
+            }
         }
     }
 }

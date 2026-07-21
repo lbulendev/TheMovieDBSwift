@@ -76,16 +76,22 @@ struct TVShowDetailView: View {
                         viewModel.toggleFavorite(mediaItem)
                     } label: {
                         Label(
-                            isFavorite ? "Remove from Favorites" : "Add to Favorites",
+                            isFavorite
+                                ? String(localized: "remove_from_favorites", defaultValue: "Remove from Favorites")
+                                : String(localized: "add_to_favorites", defaultValue: "Add to Favorites"),
                             systemImage: isFavorite ? "heart.slash" : "heart.fill"
                         )
                         .frame(maxWidth: .infinity)
                     }
                     .buttonStyle(.borderedProminent)
 
-                    Text("Overview")
+                    Text(String(localized: "overview", defaultValue: "Overview"))
                         .font(.headline)
-                    Text(show.overview.isEmpty ? "No overview available." : show.overview)
+                    // The fallback is a localizable literal; real overview
+                    // text is API data and renders verbatim.
+                    Text(show.overview.isEmpty
+                        ? String(localized: "no_overview", defaultValue: "No overview available.")
+                        : show.overview)
                         .font(.body)
 
                     creditsSection
@@ -104,22 +110,27 @@ struct TVShowDetailView: View {
     private var creditsSection: some View {
         switch detailsState {
         case .loading:
-            ProgressView("Loading credits…")
+            ProgressView(String(localized: "loading_credits", defaultValue: "Loading credits…"))
                 .frame(maxWidth: .infinity)
                 .padding(.vertical, 8)
-        case .failed(let message):
-            Label(message, systemImage: "exclamationmark.triangle")
+        case .failed(let kind):
+            Label(kind.message, systemImage: "exclamationmark.triangle")
                 .font(.footnote)
                 .foregroundStyle(.secondary)
+            Button(String(localized: "try_again", defaultValue: "Try Again")) {
+                detailsState = .loading
+                Task { detailsState = await viewModel.fetchDetails(for: show) }
+            }
+            .font(.footnote.weight(.semibold))
         case .loaded(let details):
             if let creators = details.creators {
-                Text("Created By")
+                Text(String(localized: "created_by", defaultValue: "Created By"))
                     .font(.headline)
                 Text(creators)
                     .font(.body)
             }
             if !details.topCast.isEmpty {
-                Text("Cast")
+                Text(String(localized: "cast", defaultValue: "Cast"))
                     .font(.headline)
                 ScrollView(.horizontal) {
                     HStack(alignment: .top, spacing: 16) {

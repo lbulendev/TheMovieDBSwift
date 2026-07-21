@@ -15,6 +15,7 @@ import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.res.stringResource
 import androidx.compose.foundation.layout.padding
 import androidx.lifecycle.viewmodel.initializer
 import androidx.lifecycle.viewmodel.viewModelFactory
@@ -88,13 +89,13 @@ class MainActivity : ComponentActivity() {
                                     selected = onMoviesTab,
                                     onClick = { navController.switchTab(MovieListRoute) },
                                     icon = { Icon(Icons.Filled.Home, contentDescription = null) },
-                                    label = { Text("Movies") },
+                                    label = { Text(stringResource(R.string.movies_tab)) },
                                 )
                                 NavigationBarItem(
                                     selected = onFavoritesTab,
                                     onClick = { navController.switchTab(FavoritesRoute) },
                                     icon = { Icon(Icons.Filled.Favorite, contentDescription = null) },
-                                    label = { Text("Favorites") },
+                                    label = { Text(stringResource(R.string.favorites_title)) },
                                 )
                             }
                         }

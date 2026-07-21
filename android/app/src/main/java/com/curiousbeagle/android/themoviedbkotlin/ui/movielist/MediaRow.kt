@@ -21,9 +21,11 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.layout.ContentScale
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import coil3.compose.AsyncImage
+import com.curiousbeagle.android.themoviedbkotlin.R
 import com.curiousbeagle.android.themoviedbkotlin.data.MediaItem
 import com.curiousbeagle.android.themoviedbkotlin.data.Movie
 import com.curiousbeagle.android.themoviedbkotlin.data.TvShow
@@ -109,7 +111,7 @@ fun MediaRow(
         if (isFavorite) {
             Icon(
                 imageVector = Icons.Filled.Favorite,
-                contentDescription = "Favorite",
+                contentDescription = stringResource(R.string.favorite),
                 tint = MaterialTheme.colorScheme.error,
             )
         }

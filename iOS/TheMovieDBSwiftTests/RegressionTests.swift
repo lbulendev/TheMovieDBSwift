@@ -300,7 +300,7 @@ struct RegressionTests {
     @Suite("View Model", .tags(.viewModel))
     @MainActor
     struct ViewModel {
-        @Test("A failed initial load reaches .failed with a message, movies untouched")
+        @Test("A failed initial load reaches .failed with a friendly category, movies untouched")
         func failedLoad() async {
             let viewModel = makeViewModel { _ in
                 throw NetworkError.httpError(statusCode: 500)
@@ -308,17 +308,13 @@ struct RegressionTests {
 
             await viewModel.loadMovies()
 
-            guard case .failed(let message) = viewModel.state else {
-                Issue.record("expected .failed, got \(viewModel.state)")
-                return
-            }
-            #expect(!message.isEmpty)
+            #expect(viewModel.state == .failed(kind: .server))
             #expect(viewModel.movies.isEmpty)
         }
 
         // A failed refresh used to flip state to .failed, hiding an
         // already-loaded list behind the full-screen error view.
-        @Test("A failed refresh keeps the loaded list and raises a banner")
+        @Test("A failed refresh keeps the loaded list and raises a retryable banner")
         func failedRefreshKeepsList() async {
             let shouldFail = LockIsolated(false)
             let viewModel = makeViewModel { _ in
@@ -330,33 +326,64 @@ struct RegressionTests {
 
             await viewModel.loadMovies()
             #expect(viewModel.state == .loaded)
-            #expect(viewModel.bannerMessage == nil)
+            #expect(viewModel.banner == nil)
 
             shouldFail.withValue { $0 = true }
             await viewModel.loadMovies()
 
             #expect(viewModel.state == .loaded)
             #expect(viewModel.movies.count == 2)
-            #expect(viewModel.bannerMessage != nil)
+            #expect(viewModel.banner == .init(kind: .server, operation: .load))
         }
 
-        @Test("The failure banner clears itself after its duration")
-        func bannerAutoClears() async throws {
+        @Test("Retrying from the banner re-runs the request and clears it")
+        func bannerRetryReloadsAndClears() async {
             let shouldFail = LockIsolated(false)
-            let viewModel = makeViewModel(bannerDuration: .milliseconds(50)) { _ in
+            let viewModel = makeViewModel { _ in
                 if shouldFail.withValue({ $0 }) {
                     throw NetworkError.httpError(statusCode: 500)
                 }
                 return TestFixtures.discoverResponseData
             }
 
-            await viewModel.loadMovies()
             shouldFail.withValue { $0 = true }
             await viewModel.loadMovies()
-            #expect(viewModel.bannerMessage != nil)
+            #expect(viewModel.state == .failed(kind: .server))
+            #expect(viewModel.banner != nil)
 
-            try await Task.sleep(for: .milliseconds(500))
-            #expect(viewModel.bannerMessage == nil)
+            shouldFail.withValue { $0 = false }
+            await viewModel.retryBanner()
+
+            #expect(viewModel.banner == nil)
+            #expect(viewModel.state == .loaded)
+            #expect(viewModel.movies.count == 2)
+        }
+
+        // Connectivity failures must read as "no network", not as a server
+        // problem — and raw error text must never reach a state.
+        @Test("Connectivity failures classify as the offline category")
+        func offlineErrorsClassify() async {
+            let viewModel = makeViewModel { _ in
+                throw URLError(.notConnectedToInternet)
+            }
+
+            await viewModel.loadMovies()
+
+            #expect(viewModel.state == .failed(kind: .offline))
+            #expect(viewModel.banner?.kind == .offline)
+        }
+
+        // Anything unrecognized buckets into .generic — the catch-all that
+        // keeps under-the-hood errors off the screen.
+        @Test("Unknown errors classify as the generic category")
+        func unknownErrorsClassifyAsGeneric() async {
+            struct MysteryError: Error {}
+            let viewModel = makeViewModel { _ in throw MysteryError() }
+
+            await viewModel.loadMovies()
+
+            #expect(viewModel.state == .failed(kind: .generic))
+            #expect(viewModel.banner?.kind == .generic)
         }
 
         // The 2017 app saved movie.adult into the favorite field, so
@@ -406,10 +433,8 @@ struct RegressionTests {
 
             await viewModel.search()
 
-            guard case .failed = viewModel.searchState else {
-                Issue.record("expected .failed, got \(viewModel.searchState)")
-                return
-            }
+            #expect(viewModel.searchState == .failed(kind: .server))
+            #expect(viewModel.banner == .init(kind: .server, operation: .search(query: "Matrix")))
             #expect(viewModel.state == .loaded)
             #expect(viewModel.movies.count == 2)
         }
@@ -444,11 +469,7 @@ struct RegressionTests {
 
             let state = await viewModel.fetchDetails(for: viewModel.movies[0])
 
-            guard case .failed(let message) = state else {
-                Issue.record("expected .failed, got \(state)")
-                return
-            }
-            #expect(!message.isEmpty)
+            #expect(state == .failed(kind: .server))
             #expect(viewModel.state == .loaded)
             #expect(viewModel.movies.count == 2)
         }
@@ -573,11 +594,7 @@ struct RegressionTests {
 
             let state = await viewModel.fetchDetails(for: TVShow.sample)
 
-            guard case .failed(let message) = state else {
-                Issue.record("expected .failed, got \(state)")
-                return
-            }
-            #expect(!message.isEmpty)
+            #expect(state == .failed(kind: .server))
             #expect(viewModel.state == .loaded)
             #expect(viewModel.movies.count == 2)
         }

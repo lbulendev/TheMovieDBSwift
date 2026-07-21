@@ -97,12 +97,10 @@ func makeIsolatedDefaults() -> UserDefaults {
 @MainActor
 func makeViewModel(
     defaults: UserDefaults? = nil,
-    bannerDuration: Duration = .seconds(3),
     respond: @escaping @Sendable (Endpoint) throws -> Data = defaultTestResponder
 ) -> MovieListViewModel {
     MovieListViewModel(
         client: .test(respond: respond),
-        defaults: defaults ?? makeIsolatedDefaults(),
-        bannerDuration: bannerDuration
+        defaults: defaults ?? makeIsolatedDefaults()
     )
 }

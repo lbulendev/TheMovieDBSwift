@@ -29,7 +29,7 @@ import org.junit.jupiter.api.extension.ExtendWith
  * stop and fix before reading other results.
  */
 @Tag("smoke")
-class SmokeTest {
+class   SmokeTest {
 
     @Nested
     @Tag("decoding")
